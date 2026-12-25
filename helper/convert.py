@@ -103,7 +103,7 @@ def describe(path, name):
 
 
 def thumbnail(path, kind):
-    """A small JPEG for the record's label, or None."""
+    """A small JPEG to show on the page, or None."""
     try:
         if kind == "video":
             made = subprocess.run([FFMPEG, "-loglevel", "error", "-i", str(path), "-frames:v", "1",

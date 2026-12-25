@@ -1,6 +1,6 @@
 # Holy Video Downloader
 
-[![The player: a record, a link field and a tuning scale for the format](site/card.png)](https://imjustinliao.github.io/Holy-Video-Downloader/)
+[![An angel from a fresco with a gold halo, beside a field for the link](site/card.png)](https://imjustinliao.github.io/Holy-Video-Downloader/)
 
 Paste a link or drop your files. Save them in any format you need.
 
@@ -79,4 +79,8 @@ Only save what you have the right to keep: your own work, work with an open lice
 
 Built by [Justin Liao](https://imjustinliao.com), on [X](https://x.com/imjustinliao) and [GitHub](https://github.com/imjustinliao).
 
-MIT licence. The typeface is [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk), under the SIL Open Font License.
+The code is under the MIT licence. These parts have their own:
+
+- **The angels** (`site/art`, and `site/card.png`) are by Melozzo da Forlì, about 1480. They are cut from a [photograph by Alvesgaspar](https://commons.wikimedia.org/wiki/File:Angels_Melozzo_(Pinacoteca_Vaticano)_1.jpg), so they stay under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- **The paper** (`site/paper`) is made from a [blue sheet of the 1600s](https://clevelandart.org/art/2019.3) at the Cleveland Museum of Art, released under CC0.
+- **The typeface** is [Jost](https://github.com/indestructible-type/Jost), under the SIL Open Font License.

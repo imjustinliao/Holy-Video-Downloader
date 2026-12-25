@@ -1,135 +1,208 @@
 "use strict";
 
 const HOME = "https://imjustinliao.github.io/Holy-Video-Downloader"; // build.sh puts a fork's own address here
-const COMMAND = {
-  unix: `curl -fsSL ${HOME}/start.sh | sh`,
-  windows: `irm ${HOME}/start.ps1 | iex`,
-};
+const COMMAND = { unix: `curl -fsSL ${HOME}/start.sh | sh`, windows: `irm ${HOME}/start.ps1 | iex` };
 const SIGN = {
-  download: "M12 5v10M7.5 11 12 15.5 16.5 11M6 19h12",
-  stop: "M8 8h8v8H8z",
-  copy: "M9 9h10v10H9zM15 9V5H5v10h4",
-  done: "M5.5 12.5 10 17l8.5-9.5",
-  add: "M12 6v12M6 12h12",
-  clear: "M7 7l10 10M17 7 7 17",
+  save: "M12 4.5v11M7 11l5 5 5-5M5.5 19.5h13", stop: "M8 8h8v8H8z",
+  copy: "M9 9h10v10H9zM15 9V5H5v10h4", done: "M5.5 12.5 10 17l8.5-9.5",
 };
-const ROWS = {
-  video: ["mp4", "mov", "mkv", "webm", "avi", "gif"],
-  audio: ["mp3", "m4a", "wav", "flac", "ogg", "opus"],
-  image: ["jpg", "png", "webp", "avif", "ico", "pdf"],
-  zip: ["pack", "unpack"],
+const KINDS = {
+  video: { mp4: "MP4", mov: "MOV", mkv: "MKV", webm: "WebM", avi: "AVI", gif: "GIF" },
+  audio: { mp3: "MP3", m4a: "M4A", wav: "WAV", flac: "FLAC", ogg: "OGG", opus: "Opus" },
+  image: { jpg: "JPG", png: "PNG", webp: "WebP", avif: "AVIF", ico: "ICO", pdf: "PDF" },
 };
-// The second scale. A link has a best version; your own file can stay as it is, shrink or grow.
+const ZIP = { pack: "Zip", unpack: "Unzip" };
+const EVERY = Object.assign({}, ...Object.values(KINDS));
+// A link has a best version. Your own file can stay as it is, shrink or grow. Lists, because the order matters.
+const SOUND = ["best", [["128", "128k"], ["192", "192k"], ["320", "320k"], ["best", "Best"]]];
+const PICTURE = ["same", [["same", "Same size"], ["25", "25%"], ["50", "50%"], ["200", "2×"], ["400", "4×"]]];
 const QUALITY = {
-  link: {
-    video: ["Quality", "1080", [["480", "480p"], ["720", "720p"], ["1080", "1080p"], ["best", "Best"]]],
-    audio: ["Quality", "best", [["128", "128k"], ["192", "192k"], ["320", "320k"], ["best", "Best"]]],
-    image: ["Size", "same", [["same", "Same"], ["25", "25%"], ["50", "50%"], ["200", "2×"], ["400", "4×"]]],
-  },
-  file: {
-    video: ["Size", "same", [["same", "Same"], ["480", "480p"], ["720", "720p"], ["1080", "1080p"], ["2160", "4K"]]],
-    audio: ["Quality", "best", [["128", "128k"], ["192", "192k"], ["320", "320k"], ["best", "Best"]]],
-    image: ["Size", "same", [["same", "Same"], ["25", "25%"], ["50", "50%"], ["200", "2×"], ["400", "4×"]]],
-  },
+  link: { video: ["1080", [["480", "480p"], ["720", "720p"], ["1080", "1080p"], ["best", "Best"]]], audio: SOUND, image: PICTURE },
+  file: { video: ["same", [["same", "Same size"], ["480", "480p"], ["720", "720p"], ["1080", "1080p"], ["2160", "4K"]]], audio: SOUND, image: PICTURE },
 };
 const NO_QUALITY = ["wav", "flac", "ico", "pack", "unpack"];
 const NO_LIMIT = ["gif", "wav", "flac", "png", "ico", "pdf", "pack", "unpack"];
+const LIMIT = [["", "Any size"], ["10", "10 MB"], ["25", "25 MB"], ["100", "100 MB"]];
+const BROWSERS = [["chrome", "Chrome"], ["safari", "Safari"], ["firefox", "Firefox"], ["edge", "Edge"], ["brave", "Brave"]];
 
 const $ = (id) => document.getElementById(id);
-const chosen = (name) => document.querySelector(`input[name="${name}"]:checked`)?.value ?? "";
-
+const hero = document.querySelector(".hero"), intro = document.querySelector(".intro"), found = document.querySelector(".found");
 // The same page is served by the helper (it works) and by GitHub Pages (it shows how to start).
 // A phone reaches the helper through a plain network address.
 const local = /^(localhost|\d+\.\d+\.\d+\.\d+)$/.test(location.hostname) && !location.search.includes("public");
-let phone = false;
+const kindOf = (format) => Object.keys(KINDS).find((kind) => format in KINDS[kind]);
 
-const picked = {};    // what was last chosen on the second scale, for each kind
-const formats = {};   // the format last chosen for a link and for files, so neither changes the other
-let files = [];      // your own files, once the helper has them
-let job = null;      // the running download's id
-let last = null;     // the finished one, for Show
-let reading = 0;     // only the newest link may write to the page
+const formats = { link: "mp4" };  // the last choice for a link and for files, so neither changes the other
+const picked = {};                // the last quality for each kind of thing
+let files = [];                   // your own files, once the helper has them
+let format = "mp4", limit = "", signin = "";
+let job = null, phone = false;
+let eager = false;                // the button was pressed before the link had been read
+let turn = 0;                     // only the newest link or file may write to the page
 
-/* ---------- the parts ---------- */
+/* ---------- words: one of a few, and the chosen one wears the halo ---------- */
 
-function setNeedles() {
-  for (const tuner of document.querySelectorAll(".tuner")) {
-    const label = tuner.querySelector("input:checked")?.parentElement;
-    tuner.querySelector(".needle").hidden = !label?.offsetWidth;
-    if (!label?.offsetWidth) continue;
-    const a = label.getBoundingClientRect(), b = tuner.getBoundingClientRect();
-    tuner.querySelector(".needle").style.transform =
-      `translate(${Math.round(a.left - b.left + a.width / 2)}px, ${Math.round(a.top - b.top)}px)`;
+const RING = '<svg class="ring" viewBox="0 0 38 15" aria-hidden="true"><ellipse cx="19" cy="7.5" rx="16" ry="5" transform="rotate(-7 19 7.5)"/></svg>';
+
+function words(box, options, value, pick) {
+  const same = [...box.querySelectorAll("input")].map((i) => i.value).join() === options.map(([key]) => key).join();
+  if (!same) {
+    box.replaceChildren(...options.map(([key, text]) => {
+      const label = document.createElement("label"), input = document.createElement("input");
+      Object.assign(input, { type: "radio", name: box.id, value: key });
+      label.append(input, text);
+      return label;
+    }));
+    box.insertAdjacentHTML("beforeend", RING);
   }
+  for (const input of box.querySelectorAll("input")) {
+    input.checked = input.value === value;
+    input.onchange = () => { place(box); pick(input.value); };
+  }
+  place(box);
 }
 
-// Where the needle of a real arm would be: it crosses the record as the file arrives.
-function setArm(share) {
-  if (share === null) return void ($("arm").style.transform = "");
-  const far = 266.27, length = 242;
-  const radius = 170 - share * 96;
-  const angle = Math.acos((far ** 2 + length ** 2 - radius ** 2) / (2 * far * length)) * 180 / Math.PI;
-  $("arm").style.transform = `rotate(${55.7 - angle}deg)`;
+function place(box) {
+  const label = box.querySelector("input:checked")?.parentElement, ring = box.querySelector(".ring");
+  if (!ring) return;
+  ring.style.visibility = label?.offsetWidth ? "" : "hidden";
+  if (!label?.offsetWidth) return;
+  const text = document.createRange();
+  text.selectNodeContents(label.lastChild);
+  const a = text.getBoundingClientRect(), b = box.getBoundingClientRect();
+  ring.style.transform = `translate(${a.left - b.left + a.width / 2}px, ${label.offsetTop}px)`;
+}
+const placeAll = () => document.querySelectorAll(".words").forEach(place);
+
+/* ---------- what can be chosen now ---------- */
+
+function choose(next) {
+  format = next;
+  const kind = kindOf(format);
+  if (kind) {
+    for (const img of document.querySelectorAll(".choir-seat img")) img.classList.toggle("on", img.dataset.kind === kind);
+    words($("all"), Object.entries(EVERY), format, choose);
+  }
+  offer();
 }
 
-function say(title, note = "") {
-  $("title").textContent = title;
-  $("title").title = title;
-  $("note").textContent = note;
-}
-
-function setKey(running) {
-  $("sign").setAttribute("d", running ? SIGN.stop : SIGN.download);
-  $("word").textContent = running ? "Stop" : verb();
-}
-
-const kindOf = (format) => Object.keys(ROWS).find((kind) => ROWS[kind].includes(format));
-const running = () => $("word").textContent === "Stop";
-
-function verb() {
-  if (!files.length) return "Download";
-  return { pack: "Zip", unpack: "Unzip" }[chosen("format")] || "Convert";
-}
-
-// The record always finishes its turn, so the picture comes to rest upright.
-let spinning = false;
-function turn(on) {
-  spinning = on;
-  if (on || matchMedia("(prefers-reduced-motion: reduce)").matches) $("player").classList.toggle("turning", on);
-}
-
-// Only the rows that make sense for what you brought.
+// Only what makes sense for what you brought.
 function offer() {
-  const all = files.length ? files.map((f) => f.offers) : [["video", "audio", "image"]];
-  const rows = all.reduce((kept, next) => kept.filter((row) => next.includes(row)));
-  const unzip = files.length && files.every((f) => f.offers.includes("unzip"));
-  for (const scale of document.querySelectorAll("[data-offer]")) scale.hidden = !rows.includes(scale.dataset.offer);
-  document.querySelector('input[value="unpack"]').parentElement.hidden = !unzip || phone;
-  if (!rows.includes(kindOf(chosen("format"))) || (chosen("format") === "unpack" && !unzip)) {
-    const first = unzip && !phone ? "unpack" : ROWS[rows[0]][0];
-    document.querySelector(`input[name="format"][value="${first}"]`).checked = true;
+  const own = files.length > 0;
+  const rows = own ? files.map((f) => f.offers).reduce((kept, next) => kept.filter((row) => next.includes(row))) : ["video", "audio", "image"];
+  const kinds = rows.filter((row) => row in KINDS), unzip = rows.includes("unzip") && !phone;
+  if (!(kinds.includes(kindOf(format)) || (own && (format === "pack" || (format === "unpack" && unzip))))) {
+    format = unzip ? "unpack" : kinds.length ? Object.keys(KINDS[kinds[0]])[0] : "pack";
   }
-  tune();
+
+  const few = own ? (kinds.length ? Object.keys(KINDS[kinds[0]]).slice(0, 3) : []) : ["mp4", "mp3", "gif"];
+  if (kindOf(format) && !few.includes(format)) few[2] = format;
+  if (own) few.push(...(unzip ? ["unpack"] : []), "pack");
+  words($("formats"), few.map((f) => [f, EVERY[f] || ZIP[f]]), format, choose);
+  $("formats").querySelector("button")?.remove();
+  if (kinds.length) {
+    const all = Object.assign(document.createElement("button"), { type: "button", className: "text", textContent: "All" });
+    all.addEventListener("click", () => {
+      $("sheet").showModal();
+      words($("more"), kinds.flatMap((kind) => Object.entries(KINDS[kind])), format, (f) => { choose(f); setTimeout(() => $("sheet").close(), 450); });
+    });
+    $("formats").append(all);
+  }
+
+  const kind = kindOf(format), source = own ? "file" : "link";
+  $("quality").hidden = NO_QUALITY.includes(format) || (format === "gif" && !own);
+  if (!$("quality").hidden) {
+    const [usual, steps] = QUALITY[source][kind];
+    words($("quality"), steps, picked[source + kind] || usual, (q) => { picked[source + kind] = q; });
+  }
+  $("limit").hidden = NO_LIMIT.includes(format);
+  if (!$("limit").hidden) words($("limit"), LIMIT, limit, (n) => { limit = n; });
+  $("cut").hidden = !["video", "audio"].includes(kind);
+  tools();
 }
 
-function tune() {
-  const format = chosen("format"), kind = kindOf(format), source = files.length ? "file" : "link";
-  const fixed = NO_QUALITY.includes(format) || (format === "gif" && source === "link");
-  const [name, usual, stops] = QUALITY[source][kind] || QUALITY.file.image;
-  const now = fixed ? "" : picked[source + kind] || usual;
-  $("quality-name").textContent = name;
-  $("quality").querySelector(".stops").replaceChildren(...stops.map(([value, text]) => {
-    const label = document.createElement("label"), input = document.createElement("input"), span = document.createElement("span");
-    Object.assign(input, { type: "radio", name: "quality", value, checked: value === now });
-    span.textContent = text;
-    label.append(input, span);
-    return label;
-  }));
-  $("quality").disabled = fixed;
-  $("limit").disabled = NO_LIMIT.includes(format);
-  $("cut").disabled = !["video", "audio"].includes(kind);
-  if (!job && !running()) $("word").textContent = verb();
-  setNeedles();
+/* ---------- states: idle, reading, ready, signin, working, done ---------- */
+
+function state(name) {
+  hero.dataset.state = name;
+  const open = !["idle", "reading"].includes(name);
+  intro.hidden = open;
+  found.hidden = !open;
+  found.inert = name === "working";
+  $("formats").hidden = name === "signin";
+  if (name === "signin") $("quality").hidden = $("extras").hidden = true;
+  $("signin").hidden = name !== "signin";
+  $("sign").setAttribute("d", name === "working" ? SIGN.stop : SIGN.save);
+  $("go").setAttribute("aria-label", name === "working" ? "Stop" : "Save");
+  if (name !== "working") halo(100);
+  tools();
+  requestAnimationFrame(placeAll);
+}
+
+// The second quiet button: the phone while nothing is happening, cutting and shrinking once something is.
+function tools() {
+  const name = hero.dataset.state, more = name === "ready" || name === "done";
+  const some = !$("cut").hidden || !$("limit").hidden;
+  $("phone").hidden = !((name === "idle" && local && !phone) || (more && some));
+  $("phone").textContent = more ? ($("extras").hidden ? "Cut or shrink" : "Don't cut or shrink") : "Use on your phone";
+  if (!some) $("extras").hidden = true;
+}
+
+// Only the arc above the shoulders can be seen, so 0 to 100 runs over that part.
+function halo(share) {
+  $("halo").style.strokeDashoffset = hero.dataset.state === "reading" ? "" : share >= 100 ? 0 : 78 - share * .65;
+}
+
+let act = null;
+function say(text, word, go) {
+  $("note").textContent = text;
+  $("act").hidden = !word;
+  $("act").textContent = word || "";
+  act = go;
+}
+
+const ready = () => say("", "Or choose your files", pickFiles);
+const forget = (list) => { if (list.length) ask("/api/files/forget", { ids: list.map((f) => f.id) }).catch(() => {}); };
+
+function letGo() {
+  turn++;
+  forget(files);
+  if (files.length) { formats.file = format; format = formats.link; }
+  files = [];
+  signin = "";
+  $("link").value = $("from").value = $("to").value = limit = "";
+  $("link").readOnly = false;
+  $("extras").hidden = true;
+  state("idle");
+  choose(format);
+  ready();
+}
+
+function show(name, picture, note) {
+  $("name").textContent = $("name").title = name;
+  $("picture").hidden = !picture;
+  if (picture) $("picture").src = picture;
+  state("ready");
+  offer();
+  placeAll();
+  say(note, "Clear", letGo);
+}
+
+function fail(error) {
+  if (error.code === "off") {
+    state("idle");
+    $("start").hidden = false;
+    return say(error.message, "Start it again", begin);
+  }
+  if (error.code === "signin" && !phone) {
+    $("name").textContent = signin ? "That browser isn't signed in" : error.message;
+    $("picture").hidden = true;
+    state("signin");
+    words($("signin"), BROWSERS, signin, (browser) => { signin = browser; look(); });
+    return say("Choose the browser you're signed in with. It stays on this computer.", "Clear", letGo);
+  }
+  if (hero.dataset.state !== "ready") state("idle");
+  say(error.code === "signin" ? `${error.message} Open this link on the computer instead.` : error.message, "Clear", letGo);
 }
 
 /* ---------- talking to the helper ---------- */
@@ -137,11 +210,8 @@ function tune() {
 async function ask(path, body) {
   let reply;
   try {
-    reply = await fetch(path, body && {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
-    });
+    reply = await fetch(path, body && { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   } catch {
-    needHelper("The helper is off.", "Run this line in Terminal to start it again.");
     throw Object.assign(new Error("The helper is off."), { code: "off" });
   }
   const data = await reply.json();
@@ -149,23 +219,9 @@ async function ask(path, body) {
   return data;
 }
 
-function needHelper(title, text) {
-  if (title) $("setup-title").textContent = title;
-  if (text) $("setup-text").textContent = text;
-  $("running").hidden = local;
-  $("setup").hidden = false;
-  setNeedles();
-}
-
-function setCommand() {
-  $("command").textContent = COMMAND[chosen("system")];
-  const app = document.querySelector(".app");
-  if (app) app.textContent = chosen("system") === "windows" ? "PowerShell" : "Terminal";
-}
-
 const link = () => $("link").value.trim();
 const isLink = (text) => /^https?:\/\/[^\s/]+\.[^\s]+$/i.test(text);
-const signin = () => chosen("signin") || undefined;
+const bytes = (n) => n < 1e6 ? `${Math.max(1, Math.round(n / 1e3))} KB` : n < 1e9 ? `${(n / 1e6).toFixed(1)} MB` : `${(n / 1e9).toFixed(2)} GB`;
 
 function clock(seconds) {
   if (!seconds) return "";
@@ -173,20 +229,26 @@ function clock(seconds) {
   return `${h ? `${h}:${String(m).padStart(2, "0")}` : m}:${String(s % 60).padStart(2, "0")}`;
 }
 
-function fail(error) {
-  say(error.message, "");
-  if (error.code === "signin" && phone) say(error.message, "Open this link on the computer instead.");
-  else if (error.code === "signin") {
-    $("signin-title").textContent = error.message;
-    say("Sign-in needed", signin() ? "That browser isn't signed in. Try another." : "Choose a browser below.");
-    $("signin").hidden = false;
-    setNeedles();
-  }
+function begin() {
+  $("open").href = `http://localhost:4873/#${new URLSearchParams({ url: link(), format })}`;
+  $("start").scrollIntoView();
+  $("copy").focus({ preventScroll: true });
 }
 
-/* ---------- your own files ---------- */
-
-const bytes = (n) => n < 1e6 ? `${Math.max(1, Math.round(n / 1e3))} KB` : n < 1e9 ? `${(n / 1e6).toFixed(1)} MB` : `${(n / 1e9).toFixed(2)} GB`;
+async function look() {
+  const mine = ++turn;
+  if (!link()) return letGo();
+  if (!isLink(link()) || !local) return;
+  eager = false;
+  state("reading");
+  say("Reading the link");
+  try {
+    const it = await ask("/api/look", { url: link(), signin: signin || undefined });
+    if (mine !== turn) return;
+    show(it.title, it.picture, [it.site, clock(it.seconds)].filter(Boolean).join(", "));
+    if (eager) save();
+  } catch (error) { if (mine === turn) fail(error); }
+}
 
 function send(file, onProgress) {
   return new Promise((resolve, reject) => {
@@ -205,244 +267,154 @@ function send(file, onProgress) {
   });
 }
 
+const pickFiles = () => local ? $("files").click() : begin();
+
 async function take(list) {
-  if (!list.length || running()) return;
-  if (!local) return startFirst();
+  if (!list.length || job || hero.dataset.state === "working") return;
+  if (!local) return begin();
   letGo();
-  const mine = ++reading, total = [...list].reduce((sum, f) => sum + f.size, 0);
+  hero.scrollIntoView();
+  const mine = ++turn, total = list.reduce((sum, f) => sum + f.size, 0), got = [];
   $("link").value = list.length === 1 ? list[0].name : `${list.length} files`;
   $("link").readOnly = true;
-  setPick(true);
-  turn(true);
-  say("Reading", bytes(total));
-  const got = [];
+  state("reading");
+  say(`Reading ${bytes(total)}`);
   let before = 0;
   try {
     for (const file of list) {
-      got.push(await send(file, (n) => {
-        if (mine === reading && total > 5e7) say("Reading", `${Math.round((before + n) / total * 100)}%`);
-      }));
+      got.push(await send(file, (n) => { if (mine === turn && total > 5e7) say(`Reading, ${Math.round((before + n) / total * 100)}%`); }));
       before += file.size;
-      if (mine !== reading) return forget(got);
+      if (mine !== turn) return forget(got);
     }
     files = got;
-    formats.link = chosen("format");
-    setFormat(formats.file);
-    showPicture(got.find((f) => f.picture)?.picture);
+    formats.link = format;
+    if (formats.file) format = formats.file;
     const one = got[0];
-    say(got.length === 1 ? one.name : `${got.length} files`,
+    show(got.length === 1 ? one.name : `${got.length} files`, got.find((f) => f.picture)?.picture,
       got.length === 1 ? [one.width && `${one.width} × ${one.height}`, clock(one.seconds), bytes(one.size)].filter(Boolean).join(", ") : bytes(total));
-    offer();
   } catch (error) {
     forget(got);
-    if (mine === reading) { letGo(); fail(error); }
+    if (mine === turn) { letGo(); fail(error); }
   }
-  if (mine === reading) turn(false);
 }
 
-const forget = (list) => { if (list.length) ask("/api/files/forget", { ids: list.map((f) => f.id) }).catch(() => {}); };
-
-function letGo() {
-  reading++;
-  forget(files);
-  if (files.length) { formats.file = chosen("format"); setFormat(formats.link); }
-  files = [];
-  $("link").value = "";
-  $("link").readOnly = false;
-  $("show").hidden = true;
-  setPick(false);
-  showPicture(null);
-  say("");
-  turn(false);
-  offer();
-}
-
-function setFormat(format) {
-  if (format) document.querySelector(`input[name="format"][value="${format}"]`).checked = true;
-}
-
-function setPick(full) {
-  $("pick-sign").setAttribute("d", full ? SIGN.clear : SIGN.add);
-  $("pick-word").textContent = full ? "Clear" : "Files";
-}
-
-function showPicture(address) {
-  if (address) $("picture").src = address;
-  $("picture").hidden = !address;
-}
-
-function startFirst() {
-  $("open").href = `http://localhost:4873/#${new URLSearchParams({ url: link(), format: chosen("format") })}`;
-  const small = getComputedStyle(document.querySelector(".only-phone")).display !== "none";
-  say("Start the helper first", small ? "It runs on your computer. See below." : "The line is just below.");
-  $("setup").scrollIntoView({ block: "nearest", behavior: "smooth" });
-  if (!small) $("copy").focus({ preventScroll: true });
-}
-
-async function look() {
-  const mine = ++reading;
-  $("picture").hidden = true;
-  $("show").hidden = true;
-  say("");
-  setArm(null);
-  if (!isLink(link()) || !local) return turn(false);
-  turn(true);
-  say("Reading the link");
-  try {
-    const found = await ask("/api/look", { url: link(), signin: signin() });
-    if (mine !== reading) return;
-    showPicture(found.picture);
-    say(found.title, [found.site, clock(found.seconds)].filter(Boolean).join(", "));
-    $("signin").hidden = !signin();
-  } catch (error) {
-    if (mine === reading) fail(error);
+async function save() {
+  if (hero.dataset.state === "working") { if (job) ask(`/api/jobs/${job}/stop`, {}).catch(() => {}); return; }
+  const own = files.length > 0;
+  if (!own && !isLink(link())) {
+    say(link() ? "That isn't a link. It should start with https://" : "Paste a link first.", "Or choose your files", pickFiles);
+    return $("link").focus();
   }
-  if (mine === reading && !job) turn(false);
-}
-
-async function download() {
-  if (!link()) { say("Paste a link or add files first"); return $("link").focus(); }
-  if (!files.length && !isLink(link())) { say("That isn't a link", "It should start with https://"); return $("link").focus(); }
-  if (!local) return startFirst();
-  const mine = ++reading;
-  const own = files.length > 0, title = own || !$("picture").hidden ? $("title").textContent : "";
-  $("show").hidden = true;
-  setKey(true);
-  turn(true);
-  setArm(0);
-  say(title || "Starting", title ? "Starting" : "");
-  if (phone) {  // the keyboard and the browser's own bar would cover the progress
-    $("link").blur();
-    $("note").scrollIntoView({ block: "center", behavior: "smooth" });
-  }
+  if (!local) return begin();
+  if (hero.dataset.state === "signin") return;
+  if (hero.dataset.state === "reading" && !own && !$("link").readOnly) { eager = true; return say("Reading the link, then saving"); }
+  if (hero.dataset.state === "reading") return;
+  if (found.hidden) { look(); eager = true; return; }
+  const extra = !$("extras").hidden, chosen = $("quality").querySelector("input:checked")?.value;
+  $("link").blur();
+  state("working");
+  halo(0);
+  say("Starting");
   try {
     let now = await ask("/api/jobs", {
-      ...(own ? { files: files.map((f) => f.id) } : { url: link(), signin: signin() }),
-      format: chosen("format"),
-      quality: $("quality").disabled ? "best" : chosen("quality"),
-      limit: $("more").open && !$("limit").disabled ? Number(chosen("limit")) || undefined : undefined,
-      start: $("more").open && !$("cut").disabled ? $("start").value : undefined,
-      end: $("more").open && !$("cut").disabled ? $("end").value : undefined,
+      ...(own ? { files: files.map((f) => f.id) } : { url: link(), signin: signin || undefined }),
+      format,
+      quality: $("quality").hidden ? "best" : chosen,
+      limit: extra && !$("limit").hidden ? Number(limit) || undefined : undefined,
+      start: extra && !$("cut").hidden ? $("from").value : undefined,
+      end: extra && !$("cut").hidden ? $("to").value : undefined,
     });
     job = now.id;
     while (now.state === "downloading" || now.state === "converting") {
-      const word = now.state === "converting" ? "Converting" : "Downloading";
-      say(title || word, `${title ? `${word} ` : ""}${now.percent}%`);
-      setArm(own ? now.percent / 100 : now.state === "converting" ? .85 + now.percent * .0015 : now.percent * .0085);
-      await new Promise((r) => setTimeout(r, 400));
+      // A link is saved first and converted after, and the halo should never go back.
+      halo(own ? now.percent : now.state === "converting" ? 85 + now.percent * .15 : now.percent * .85);
+      say(`${now.state === "converting" ? "Converting" : "Saving"}, ${now.percent}%`);
+      await new Promise((r) => setTimeout(r, 300));
       now = await ask(`/api/jobs/${job}`);
     }
+    const last = now.id;
     if (now.state === "done") {
-      last = now.id;
-      say(now.file, now.note || (phone ? "Ready to save on this phone" : `Saved in ${now.folder}`));
-      $("show").hidden = false;
-      setArm(1);
-      setTimeout(() => job || setArm(null), 1200);
+      state("done");
+      $("name").textContent = $("name").title = now.file;
+      const note = now.note ? `${now.note} ` : "";
+      if (phone) say(`${note}Ready.`, "Save on this phone", () => location.assign(`/api/jobs/${last}/file`));
+      else say(`${note}Saved in ${now.folder}.`, "Show", () => ask(`/api/jobs/${last}/show`, {}).catch((e) => say(e.message)));
     } else {
-      setArm(null);
-      if (now.state === "stopped") say(title || "Stopped", title ? "Stopped" : "");
+      state("ready");
+      if (now.state === "stopped") say("Stopped.", "Clear", letGo);
       else fail(Object.assign(new Error(now.note), { code: now.code }));
     }
-  } catch (error) {
-    setArm(null);
-    if (mine === reading) fail(error);
-  }
+  } catch (error) { state("ready"); fail(error); }
   job = null;
-  setKey(false);
-  turn(false);
 }
 
 /* ---------- hands ---------- */
 
-document.querySelector(".label").addEventListener("animationiteration", () => {
-  if (!spinning) $("player").classList.remove("turning");
-});
-
 let wait;
-$("link").addEventListener("input", () => { clearTimeout(wait); wait = setTimeout(() => job || look(), 250); });
+$("link").addEventListener("input", () => {
+  clearTimeout(wait);
+  if (hero.dataset.state !== "working") wait = setTimeout(() => { signin = ""; look(); }, 250);
+});
 $("link").addEventListener("focus", (e) => e.target.select());
-
-$("pick").addEventListener("click", () => {
-  if (running()) return;
-  if ($("link").readOnly) { letGo(); $("link").focus(); } else $("files").click();
-});
+$("form").addEventListener("submit", (e) => { e.preventDefault(); save(); });
+$("act").addEventListener("click", () => act?.());
+$("choose").addEventListener("click", pickFiles);
 $("files").addEventListener("change", ({ target }) => { take([...target.files]); target.value = ""; });
-
-// Drop or paste files anywhere on the page.
-const carries = (event) => event.dataTransfer?.types.includes("Files");
-addEventListener("dragover", (event) => { if (carries(event)) { event.preventDefault(); $("player").classList.add("over"); } });
-addEventListener("dragleave", (event) => { if (!event.relatedTarget) $("player").classList.remove("over"); });
-addEventListener("drop", (event) => {
-  $("player").classList.remove("over");
-  if (carries(event)) { event.preventDefault(); take([...event.dataTransfer.files]); }
-});
-addEventListener("paste", (event) => {
-  const list = [...(event.clipboardData?.files || [])];
-  if (list.length) { event.preventDefault(); take(list); }
-});
-$("more").addEventListener("toggle", setNeedles);
-
-$("player").addEventListener("submit", (event) => {
-  event.preventDefault();
-  if (job) ask(`/api/jobs/${job}/stop`, {}).catch(() => {});
-  else if (!running()) download();
-});
-
-$("show").addEventListener("click", () => {
-  if (phone) location.assign(`/api/jobs/${last}/file`);
-  else ask(`/api/jobs/${last}/show`, {}).catch(fail);
-});
+for (const id of ["from", "to"]) $(id).addEventListener("keydown", (e) => { if (e.key === "Enter") save(); });
 
 $("phone").addEventListener("click", async () => {
-  const opening = $("pair").hidden;
+  if (hero.dataset.state !== "idle") {
+    $("extras").hidden = !$("extras").hidden;
+    tools();
+    return placeAll();
+  }
   try {
-    const door = await ask(opening ? "/api/phone" : "/api/phone/off", {});
-    if (opening) { $("code").src = door.code; $("address").textContent = door.address; }
-    $("pair").hidden = !opening;
-    $("phone").textContent = opening ? "Turn off phone" : "Use on your phone";
-    if (opening) $("pair").scrollIntoView({ block: "nearest", behavior: "smooth" });
+    const door = await ask("/api/phone", {});
+    $("code").src = door.code;
+    $("address").textContent = door.address;
+    $("pair").showModal();
   } catch (error) { fail(error); }
+});
+$("pair-off").addEventListener("click", () => { ask("/api/phone/off", {}).catch(fail); $("pair").close(); });
+$("pair-close").addEventListener("click", () => $("pair").close());
+$("close").addEventListener("click", () => $("sheet").close());
+for (const box of document.querySelectorAll("dialog")) box.addEventListener("click", (e) => { if (e.target === box) box.close(); });
+
+// Drop or paste files anywhere on the page.
+const carries = (e) => e.dataTransfer?.types.includes("Files");
+addEventListener("dragover", (e) => { if (carries(e)) e.preventDefault(); });
+addEventListener("drop", (e) => { if (carries(e)) { e.preventDefault(); take([...e.dataTransfer.files]); } });
+addEventListener("paste", (e) => {
+  const list = [...(e.clipboardData?.files || [])];
+  if (list.length) { e.preventDefault(); take(list); }
 });
 
 $("copy").addEventListener("click", async () => {
-  try { await navigator.clipboard.writeText($("command").textContent); } catch {
-    getSelection().selectAllChildren($("command"));
-    return;
-  }
+  try { await navigator.clipboard.writeText($("command").textContent); } catch { return getSelection().selectAllChildren($("command")); }
   $("copy-sign").setAttribute("d", SIGN.done);
   setTimeout(() => $("copy-sign").setAttribute("d", SIGN.copy), 1600);
 });
-
-document.addEventListener("change", ({ target }) => {
-  if (target.name === "format") tune();
-  if (target.name === "quality") picked[(files.length ? "file" : "link") + kindOf(chosen("format"))] = target.value;
-  if (target.name === "system") setCommand();
-  if (target.name === "signin" && !job) look();
-  setNeedles();
-});
-addEventListener("resize", setNeedles);
+addEventListener("resize", placeAll);
 
 /* ---------- start ---------- */
 
-if (/Win/.test(navigator.userAgent)) document.querySelector('input[value="windows"]').checked = true;
-setCommand();
+const command = (system) => {
+  $("command").textContent = COMMAND[system];
+  $("app").textContent = system === "windows" ? "PowerShell" : "Terminal";
+};
+const system = /Win/.test(navigator.userAgent) ? "windows" : "unix";
+words($("system"), [["unix", "Mac or Linux"], ["windows", "Windows"]], system, command);
+command(system);
+$("copy-sign").setAttribute("d", SIGN.copy);
+$("start").hidden = local;
 
 const handed = new URLSearchParams(location.hash.slice(1));
-const format = document.querySelector(`input[name="format"][value="${CSS.escape(handed.get("format") || "mp4")}"]`);
-if (format) format.checked = true;
-tune();
+state("idle");
+choose(handed.get("format") in EVERY ? handed.get("format") : "mp4");
+ready();
 if (local) {
   if (handed.get("url")) { $("link").value = handed.get("url"); history.replaceState(null, "", "/"); look(); }
-  ask("/api/status").then((status) => {
-    phone = status.phone;
-    $("phone").hidden = phone;
-    if (phone) $("show").lastElementChild.textContent = "Save";
-    offer();
-  }).catch(() => {});
-} else {
-  needHelper();
+  ask("/api/status").then((status) => { phone = status.phone; tools(); }).catch(() => {});
 }
-document.fonts.ready.then(() => {
-  setNeedles();
-  requestAnimationFrame(() => document.body.classList.add("settled"));
-});
+document.body.classList.add("arrive");
+document.fonts.ready.then(() => { placeAll(); requestAnimationFrame(() => document.body.classList.add("settled")); });
