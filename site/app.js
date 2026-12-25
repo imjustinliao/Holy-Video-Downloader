@@ -44,6 +44,7 @@ const local = /^(localhost|\d+\.\d+\.\d+\.\d+)$/.test(location.hostname) && !loc
 let phone = false;
 
 const picked = {};    // what was last chosen on the second scale, for each kind
+const formats = {};   // the format last chosen for a link and for files, so neither changes the other
 let files = [];      // your own files, once the helper has them
 let job = null;      // the running download's id
 let last = null;     // the finished one, for Show
@@ -225,6 +226,8 @@ async function take(list) {
       if (mine !== reading) return forget(got);
     }
     files = got;
+    formats.link = chosen("format");
+    setFormat(formats.file);
     showPicture(got.find((f) => f.picture)?.picture);
     const one = got[0];
     say(got.length === 1 ? one.name : `${got.length} files`,
@@ -242,6 +245,7 @@ const forget = (list) => { if (list.length) ask("/api/files/forget", { ids: list
 function letGo() {
   reading++;
   forget(files);
+  if (files.length) { formats.file = chosen("format"); setFormat(formats.link); }
   files = [];
   $("link").value = "";
   $("link").readOnly = false;
@@ -251,6 +255,10 @@ function letGo() {
   say("");
   turn(false);
   offer();
+}
+
+function setFormat(format) {
+  if (format) document.querySelector(`input[name="format"][value="${format}"]`).checked = true;
 }
 
 function setPick(full) {
@@ -303,6 +311,10 @@ async function download() {
   turn(true);
   setArm(0);
   say(title || "Starting", title ? "Starting" : "");
+  if (phone) {  // the keyboard and the browser's own bar would cover the progress
+    $("link").blur();
+    $("note").scrollIntoView({ block: "center", behavior: "smooth" });
+  }
   try {
     let now = await ask("/api/jobs", {
       ...(own ? { files: files.map((f) => f.id) } : { url: link(), signin: signin() }),
