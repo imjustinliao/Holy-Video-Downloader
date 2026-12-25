@@ -1,0 +1,49 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Helper
+        run: uv run --script tests/test_helper.py
+      - name: Pack the site
+        shell: bash
+        run: sh build.sh
+
+      # Start it the way a person would, from the start script to a page that answers.
+      - name: Start script, Mac and Linux
+        if: runner.os != 'Windows'
+        run: |
+          uv run --no-project python -m http.server 8123 --bind 127.0.0.1 --directory dist &
+          sleep 3
+          curl -fsSL http://127.0.0.1:8123/start.sh | HOLY_FROM=http://127.0.0.1:8123 sh -s -- --no-open &
+          curl -fsS --retry 60 --retry-delay 1 --retry-connrefused http://localhost:4873/api/status
+          curl -fsS http://localhost:4873/ | grep -q "Holy Video Downloader"
+      - name: Start script, Windows
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $env:HOLY_FROM = 'http://127.0.0.1:8123'
+          $env:HOLY_NO_OPEN = '1'
+          Start-Process uv -ArgumentList 'run --no-project python -m http.server 8123 --bind 127.0.0.1 --directory dist'
+          Start-Sleep 5
+          Start-Process powershell -ArgumentList '-NoProfile -ExecutionPolicy Bypass -Command "irm http://127.0.0.1:8123/start.ps1 | iex"'
+          foreach ($i in 1..60) {
+            try { $page = (Invoke-WebRequest -UseBasicParsing http://localhost:4873/).Content; break } catch { Start-Sleep 1 }
+          }
+          if ($page -notmatch 'Holy Video Downloader') { throw 'The player did not open.' }

@@ -1,0 +1,55 @@
+# Holy Video Downloader
+
+Paste a link. Keep the video, or just the sound, from YouTube, Instagram, TikTok, X, Reddit and [many more](https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md).
+
+An experiment. Sites change often, so some links will fail on some days.
+
+## Start
+
+**Mac or Linux**, in Terminal:
+
+```bash
+curl -fsSL https://imjustinliao.github.io/Holy-Video-Downloader/start.sh | sh
+```
+
+**Windows**, in PowerShell:
+
+```powershell
+irm https://imjustinliao.github.io/Holy-Video-Downloader/start.ps1 | iex
+```
+
+The player opens in your browser. Files are saved in your Downloads folder. Press Ctrl+C in the window to turn it off, and run the same line to start it again.
+
+## Formats
+
+| | |
+|---|---|
+| Video | MP4, MOV, MKV, WebM, AVI, GIF (first 30 seconds) |
+| Audio | MP3, M4A, WAV, FLAC, OGG, Opus |
+
+MP4 and MOV are always made to play everywhere. Above 1080p that usually means converting, which takes a while.
+
+## How it works
+
+The website is only a page. The work is done by a small helper on your own computer: [yt-dlp](https://github.com/yt-dlp/yt-dlp) downloads and [ffmpeg](https://ffmpeg.org) converts. There is no server, so nobody sees your links.
+
+- Only the helper's own page can talk to it. Requests from other websites are refused.
+- Some posts are only shown to signed-in people. If you choose a browser when asked, yt-dlp reads that browser's cookies on your computer and sends them only to the site you are downloading from.
+- It doesn't get around copy protection (DRM).
+
+Everything it adds is in `~/.holy-video-downloader`, plus [uv](https://docs.astral.sh/uv/), the tool that runs it. Delete the folder to remove it.
+
+## Work on it
+
+```bash
+uv run --script helper/helper.py       # the player, at http://localhost:4873
+uv run --script tests/test_helper.py   # the tests, which don't touch any real site
+```
+
+Add `?public` to the address to see the page as GitHub Pages shows it.
+
+## Please
+
+Only save what you have the right to keep: your own work, work with an open licence, or what the site and your law allow.
+
+MIT licence. The typeface is [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk), under the SIL Open Font License.

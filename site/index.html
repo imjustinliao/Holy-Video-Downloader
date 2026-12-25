@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Holy Video Downloader</title>
+  <meta name="description" content="Paste a link. Keep the video, or just the sound. Free, and it runs on your own computer.">
+  <meta name="theme-color" content="#d9dad7">
+  <meta property="og:title" content="Holy Video Downloader">
+  <meta property="og:description" content="Paste a link. Keep the video, or just the sound.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main>
+    <form class="plate" id="player" novalidate>
+      <div class="deck" aria-hidden="true">
+        <div class="record"><div class="label"><img id="picture" alt="" hidden></div></div>
+        <svg class="arm" viewBox="0 0 440 400">
+          <circle class="base" cx="410" cy="50" r="22"/>
+          <g id="arm"><path d="M410 50V262"/><rect x="404" y="262" width="12" height="30" rx="1.5"/></g>
+          <circle class="pivot" cx="410" cy="50" r="7"/>
+        </svg>
+      </div>
+
+      <div class="controls">
+        <header>
+          <h1>Holy Video Downloader</h1>
+          <p>Keep the video, or just the sound, from YouTube, Instagram, TikTok, X, Reddit and more.</p>
+        </header>
+
+        <input class="slot" id="link" type="url" inputmode="url" autocomplete="off" spellcheck="false"
+               placeholder="Paste a link" aria-label="Video link">
+
+        <div class="tuner" role="radiogroup" aria-label="Format">
+          <div class="scale">
+            <b>Video</b>
+            <div class="stops">
+              <label><input type="radio" name="format" value="mp4" checked><span>MP4</span></label>
+              <label><input type="radio" name="format" value="mov"><span>MOV</span></label>
+              <label><input type="radio" name="format" value="mkv"><span>MKV</span></label>
+              <label><input type="radio" name="format" value="webm"><span>WebM</span></label>
+              <label><input type="radio" name="format" value="avi"><span>AVI</span></label>
+              <label><input type="radio" name="format" value="gif"><span>GIF</span></label>
+            </div>
+          </div>
+          <div class="scale">
+            <b>Audio</b>
+            <div class="stops">
+              <label><input type="radio" name="format" value="mp3"><span>MP3</span></label>
+              <label><input type="radio" name="format" value="m4a"><span>M4A</span></label>
+              <label><input type="radio" name="format" value="wav"><span>WAV</span></label>
+              <label><input type="radio" name="format" value="flac"><span>FLAC</span></label>
+              <label><input type="radio" name="format" value="ogg"><span>OGG</span></label>
+              <label><input type="radio" name="format" value="opus"><span>Opus</span></label>
+            </div>
+          </div>
+          <i class="needle"></i>
+        </div>
+
+        <fieldset class="tuner" id="quality" role="radiogroup" aria-label="Quality">
+          <div class="scale">
+            <b>Quality</b>
+            <div class="stops">
+              <label><input type="radio" name="quality" value="480"><span>480p</span></label>
+              <label><input type="radio" name="quality" value="720"><span>720p</span></label>
+              <label><input type="radio" name="quality" value="1080" checked><span>1080p</span></label>
+              <label><input type="radio" name="quality" value="best"><span>Best</span></label>
+            </div>
+          </div>
+          <i class="needle"></i>
+        </fieldset>
+
+        <div class="action">
+          <button class="key main" id="go">
+            <span class="cap"><svg viewBox="0 0 24 24"><path id="sign" d="M12 5v10M7.5 11 12 15.5 16.5 11M6 19h12"/></svg></span>
+            <span id="word">Download</span>
+          </button>
+          <div class="reading" role="status">
+            <strong id="title"></strong>
+            <span id="note"></span>
+          </div>
+          <button class="key" id="show" type="button" hidden>
+            <span class="cap"><svg viewBox="0 0 24 24"><path d="M4 7.5V18h16V8.5h-8.5L9.5 6H4z"/></svg></span>
+            <span>Show</span>
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <section class="strip" id="signin" hidden>
+      <p><strong id="signin-title"></strong> Use your sign-in from one of your browsers. It stays on this computer.</p>
+      <div class="tuner" role="radiogroup" aria-label="Browser">
+        <div class="scale"><div class="stops">
+              <label><input type="radio" name="signin" value="" checked><span>Off</span></label>
+              <label><input type="radio" name="signin" value="chrome"><span>Chrome</span></label>
+              <label><input type="radio" name="signin" value="safari"><span>Safari</span></label>
+              <label><input type="radio" name="signin" value="firefox"><span>Firefox</span></label>
+              <label><input type="radio" name="signin" value="edge"><span>Edge</span></label>
+              <label><input type="radio" name="signin" value="brave"><span>Brave</span></label>
+        </div></div>
+        <i class="needle"></i>
+      </div>
+    </section>
+
+    <section class="strip" id="setup" hidden>
+      <p><strong id="setup-title">Start the helper.</strong> <span id="setup-text">The downloading happens on your own computer. Run this line in <span class="app">Terminal</span> and the player opens, ready to use.</span></p>
+      <p class="only-phone"><strong>This needs a computer.</strong> The downloading happens on your own Mac, Windows or Linux machine. Open this page there to start.</p>
+      <div class="run">
+        <div class="tuner" role="radiogroup" aria-label="Computer">
+          <div class="scale"><div class="stops">
+              <label><input type="radio" name="system" value="unix" checked><span>Mac, Linux</span></label>
+              <label><input type="radio" name="system" value="windows"><span>Windows</span></label>
+          </div></div>
+          <i class="needle"></i>
+        </div>
+        <code class="slot" id="command" tabindex="0"></code>
+        <button class="key" id="copy" type="button">
+          <span class="cap"><svg viewBox="0 0 24 24"><path id="copy-sign" d="M9 9h10v10H9zM15 9V5H5v10h4"/></svg></span>
+          <span>Copy</span>
+        </button>
+      </div>
+      <p id="running">Already running? <a id="open" href="http://localhost:4873/">Open the player</a></p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Works with most sites that play video. Only save what you have the right to keep.</p>
+    <a href="https://github.com/imjustinliao/Holy-Video-Downloader">GitHub</a>
+  </footer>
+</body>
+</html>
