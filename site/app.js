@@ -12,7 +12,7 @@ const SIGN = {
   options: "M4 8h7M17 8h3M4 16h3M13 16h7M16.4 8a2.4 2.4 0 1 1-4.8 0 2.4 2.4 0 0 1 4.8 0M12.4 16a2.4 2.4 0 1 1-4.8 0 2.4 2.4 0 0 1 4.8 0",
   file: "M6 3.5h8l4 4v13H6zM14 3.5v4h4M12 11v6M9 14h6", phone: "M7.5 3h9v18h-9zM11 18h2", folder: "M4 7.5V18h16V8.5h-8.5L9.5 6H4z",
   link: "M10.5 14a4 4 0 0 0 5.7 0l2.6-2.6a4 4 0 0 0-5.7-5.7l-1 1M13.5 10a4 4 0 0 0-5.7 0l-2.6 2.6a4 4 0 0 0 5.7 5.7l1-1", play: "M8 5.5v13l10.5-6.5z",
-  back: "M10 6l-6 6 6 6M4 12h16", about: "M12 11v6M12 7.4h.01M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0", off: "M12 4v8M7.5 7a7 7 0 1 0 9 0",
+  back: "M10 6l-6 6 6 6M4 12h16", note: "M4 6h16v12H4zM4 7l8 6.5L20 7", about: "M12 11v6M12 7.4h.01M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0", off: "M12 4v8M7.5 7a7 7 0 1 0 9 0",
 };
 const KINDS = {
   video: { mp4: "MP4", mov: "MOV", mkv: "MKV", webm: "WebM", avi: "AVI" },
@@ -304,7 +304,7 @@ function slip(button, sign, word) {
   button.innerHTML = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${SIGN[sign]}"/></svg>`;
   button.append(word);
 }
-const SLIPS = { Files: "file", Clear: "clear", Show: "folder", Back: "back", "Open it": "play", "Turn off": "off", "Try again": "gif" };
+const SLIPS = { Files: "file", Clear: "clear", Show: "folder", Back: "back", "Open it": "play", "Turn off": "off", "Try again": "gif", "Justin's note": "note" };
 
 // What you will get, in a few words: "MP4, 1080p".
 function summary() {
@@ -333,7 +333,8 @@ function tell() {
   let [text = "", word, go] = said;
   if (now === "start") [text, word, go] = carried ? ["", "Back", back] : [copied ? "Copied. Now paste it there." : "Started it already?", "Open it", () => location.assign($("start").dataset.open)];
   if (now === "pair") [text, word, go] = ["", "Turn off", () => { ask("/api/phone/off", {}).catch(fail); back(); }];
-  if (["more", "about", "signin"].includes(now)) [text, word, go] = [];
+  if (now === "about") [text, word, go] = ["", "Justin's note", letter];
+  if (["more", "signin"].includes(now)) [text, word, go] = [];
   $("note").textContent = text || "";
   $("act").hidden = !word;
   if (word) slip($("act"), SLIPS[word], word);
@@ -573,6 +574,25 @@ async function save() {
   job = null;
 }
 
+/* ---------- Justin's note: it greets you once, and waits under About after that ---------- */
+
+const SEEN = "holy-note";
+function letter() {
+  const note = $("letter");
+  if (note.open) return;
+  try { localStorage.setItem(SEEN, "1"); } catch { /* private windows may refuse: then it greets again */ }
+  note.showModal();
+  move(note, [{ transform: "translate(30%, -130%) rotate(26deg)" }, { transform: "translate(-1%, 2%) rotate(-4deg)", offset: .6 }, { transform: "translate(0, -.6%) rotate(-.4deg)", offset: .82 }, {}], 760, 11);
+}
+function greet() {
+  let seen = true;
+  try { seen = localStorage.getItem(SEEN); } catch { /* no storage, no greeting */ }
+  // Only a visitor who has just arrived and hasn't started anything.
+  if (!seen && !local && !location.hash) setTimeout(() => { if (now === "intro" && stage.dataset.state === "idle" && !$("link").value && document.activeElement !== $("link")) letter(); }, 2400);
+}
+$("letter-close").addEventListener("click", () => $("letter").close());
+$("letter").addEventListener("click", (e) => { if (e.target === $("letter")) $("letter").close(); });
+
 /* ---------- hands ---------- */
 
 let wait;
@@ -649,4 +669,5 @@ move(sitting($("under")), [{ transform: "translate(118%, 18%) rotate(22deg)" }, 
 // Have the other angels ready before they are called.
 addEventListener("load", () => setTimeout(() => { for (const name of Object.keys(ANGELS)) { piece($("under"), name); if (name !== "viola") piece($("over"), name); } for (const c of Object.values(CLASSICS)) new Image().src = `classic/${c.picture}`; }, 1200));
 document.body.classList.add("arrive", "fresh");
+greet();
 document.fonts.ready.then(() => { placeAll(); rail(); });
