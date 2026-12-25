@@ -1,7 +1,8 @@
 name: Publish the site
 
-# Started by hand for now: gh workflow run pages.yml
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
