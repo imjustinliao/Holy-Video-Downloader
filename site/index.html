@@ -19,6 +19,20 @@
 </head>
 <body>
 <main class="stage" data-state="idle" data-panel="intro">
+  <nav class="rail" aria-label="Main">
+    <div>
+      <button id="nav-home" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4.5 20 11M6 9.5V19.5h12V9.5M10 19.5V14h4v5.5"/></svg><span>Home</span></button>
+      <button id="nav-start" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM7.5 9.5l3 2.5-3 2.5M12.5 15h4"/></svg><span>Start</span></button>
+      <button id="phone" type="button" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 3h9v18h-9zM11 18h2"/></svg><span>Phone</span></button>
+      <button id="info" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v6M12 7.4h.01M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0"/></svg><span>About</span></button>
+    </div>
+    <div>
+      <a href="https://imjustinliao.com" target="_blank" rel="noopener author"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/></svg><span>Justin</span></a>
+      <a href="https://x.com/imjustinliao" target="_blank" rel="noopener me"><svg class="icon mark" viewBox="0 0 24 24" aria-hidden="true"><use href="sites.svg#x"/></svg><span>X</span></a>
+      <a href="https://github.com/imjustinliao/Holy-Video-Downloader" target="_blank" rel="noopener"><svg class="icon mark" viewBox="0 0 24 24" aria-hidden="true"><use href="sites.svg#github"/></svg><span>GitHub</span></a>
+    </div>
+    <svg class="ring" viewBox="0 0 38 15" aria-hidden="true"><ellipse cx="19" cy="7.5" rx="16" ry="5" transform="rotate(-7 19 7.5)"/></svg>
+  </nav>
   <div class="seat" id="under" aria-hidden="true">
     <div class="piece on" data-name="viola">
       <img src="art/viola.webp" width="1112" height="1438" alt="" fetchpriority="high">
@@ -73,12 +87,6 @@
 
       <section class="panel" id="about" inert>
         <h2>Made by Justin Liao</h2>
-        <nav class="links" aria-label="Links">
-          <a data-angel="lute" href="https://imjustinliao.com">Website</a>
-          <a data-angel="tambourine" href="https://x.com/imjustinliao">X</a>
-          <a data-angel="viola" href="https://github.com/imjustinliao">GitHub</a>
-          <a data-angel="drum" href="https://github.com/imjustinliao/Holy-Video-Downloader">Source</a>
-        </nav>
         <p>It runs on your own computer, so nobody else sees your links. Only save what you have the right to keep.</p>
         <p class="credit">Angels by Melozzo da Forlì, about 1480, <a href="https://commons.wikimedia.org/wiki/File:Angels_Melozzo_(Pinacoteca_Vaticano)_1.jpg">photographed by Alvesgaspar</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, cut out. The paper is a <a href="https://clevelandart.org/art/2019.3">blue sheet from the 1600s</a>, Cleveland Museum of Art, dyed again. Elephant: Raphael's workshop, about 1516.</p>
       </section>
@@ -91,10 +99,9 @@
       <code id="line" tabindex="0" hidden></code>
       <button class="disc" id="go" type="submit" aria-label="Save"><svg class="dots" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47"/></svg><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path id="sign" d=""/></svg><b id="verb">Save</b></button>
     </form>
-    <p class="status"><span id="note" role="status"></span> <button class="slip" id="act" type="button"></button><button class="slip" id="options" type="button"></button><button class="slip" id="phone" type="button" hidden></button></p>
+    <p class="status"><span id="note" role="status"></span> <button class="slip" id="act" type="button"></button><button class="slip" id="options" type="button"></button></p>
     <input id="files" type="file" multiple hidden>
   </div>
-  <button class="slip" id="info" type="button"></button>
 </main>
 </body>
 </html>

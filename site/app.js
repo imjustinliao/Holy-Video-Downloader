@@ -312,6 +312,16 @@ function summary() {
     $("limit").hidden || !limit ? "" : `${limit} MB`, $("cut").hidden || !($("from").value || $("to").value) ? "" : "cut"].filter((w) => w && w !== "Same").join(", ");
 }
 
+// The rail says where you are, with the same halo.
+function rail() {
+  const here = $({ start: "nav-start", pair: "phone", about: "info" }[now] || "nav-home"), ring = document.querySelector(".rail .ring");
+  for (const b of document.querySelectorAll(".rail button")) b.toggleAttribute("aria-current", b === here);
+  const x = here.offsetLeft + here.offsetWidth / 2, y = here.offsetTop, [a, b] = ring.at || [x, y];
+  ring.at = [x, y];
+  ring.style.transform = `translate(${x}px, ${y}px)`;
+  if (a !== x || b !== y) move(ring, [{ transform: `translate(${a}px, ${b}px)` }, { transform: `translate(${(a + x) / 2 + (a === x ? 26 : 0)}px, ${(b + y) / 2 - (b === y ? 16 : 0)}px) rotate(20deg)`, offset: .5 }, { transform: `translate(${x}px, ${y}px)` }], 420, 0);
+}
+
 let act = null, said = [];
 function say(...what) {
   said = what;
@@ -331,8 +341,8 @@ function tell() {
   $("options").hidden = !!PANELS[now] || !["idle", "ready", "done"].includes(state) || kind === "zip" || kind === "unzip";
   slip($("options"), "options", summary());
   if (now === "more") $("line").textContent = summary();
-  $("phone").hidden = !(now === "intro" && stage.dataset.state === "idle" && local && !phone);
-  slip($("info"), PANELS[now] ? "back" : "about", PANELS[now] ? "Back" : "About");
+  $("phone").hidden = !local || phone;
+  rail();
 }
 
 const ready = () => say("", "Files", pickFiles);
@@ -573,11 +583,13 @@ $("link").addEventListener("focus", (e) => e.target.select());
 $("form").addEventListener("submit", (e) => { e.preventDefault(); clearTimeout(wait); press(); });
 $("act").addEventListener("click", () => act?.());
 $("classic").addEventListener("click", bring);
-$("info").addEventListener("click", () => { if (PANELS[now]) back(); else open("about"); });
+$("info").addEventListener("click", () => open("about"));
+$("nav-home").addEventListener("click", () => { if (PANELS[now]) back(); else if (stage.dataset.state !== "working") letGo(); });
+$("nav-start").addEventListener("click", begin);
+$("nav-start").hidden = local;
 $("files").addEventListener("change", ({ target }) => { take([...target.files]); target.value = ""; });
 for (const id of ["from", "to"]) $(id).addEventListener("input", tell);
 for (const id of ["from", "to"]) $(id).addEventListener("keydown", (e) => { if (e.key === "Enter") back(); });
-for (const a of document.querySelectorAll("[data-angel]")) for (const on of ["pointerenter", "focus"]) a.addEventListener(on, () => { if (now === "about") sit($("over"), a.dataset.angel); });
 addEventListener("keydown", (e) => { if (e.key === "Escape" && PANELS[now]) back(); });
 
 $("phone").addEventListener("click", async () => {
@@ -598,7 +610,7 @@ addEventListener("paste", (e) => {
   if (list.length) { e.preventDefault(); take(list); }
   else if (e.target.tagName !== "INPUT" && isLink(text) && !PANELS[now] && stage.dataset.state !== "working") { letGo(); $("link").value = text; look(); }
 });
-addEventListener("resize", placeAll);
+addEventListener("resize", () => { placeAll(); rail(); });
 $("options").addEventListener("click", () => open("more"));
 
 // The piece leans a little towards the hand, as loose paper would.
@@ -618,7 +630,6 @@ if (matchMedia("(hover: hover)").matches && !still.matches) {
 let system = /Win/.test(navigator.userAgent) ? "windows" : "unix";
 const carried = !local && matchMedia("(max-width: 860px) and (pointer: coarse)").matches;  // a visitor on a phone
 const command = (which) => { system = which; $("app").textContent = which === "windows" ? "PowerShell" : "Terminal"; if (now === "start") slab(); };
-slip($("phone"), "phone", "Phone");
 words($("system"), [["unix", "Mac, Linux"], ["windows", "Windows"]], system, command);
 command(system);
 
@@ -635,4 +646,4 @@ move(sitting($("under")), [{ transform: "translate(118%, 18%) rotate(22deg)" }, 
 // Have the other angels ready before they are called.
 addEventListener("load", () => setTimeout(() => { for (const name of Object.keys(ANGELS)) { piece($("under"), name); if (name !== "viola") piece($("over"), name); } for (const c of Object.values(CLASSICS)) new Image().src = `classic/${c.picture}`; }, 1200));
 document.body.classList.add("arrive", "fresh");
-document.fonts.ready.then(placeAll);
+document.fonts.ready.then(() => { placeAll(); rail(); });
