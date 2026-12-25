@@ -1,9 +1,10 @@
-name: Test
+name: Test and publish
 
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -49,3 +50,30 @@ jobs:
             try { $page = (Invoke-WebRequest -UseBasicParsing http://localhost:4873/).Content; break } catch { Start-Sleep 1 }
           }
           if ($page -notmatch 'Holy Video Downloader') { throw 'The player did not open.' }
+
+  # People install straight from the site, so it only changes when everything above passed.
+  publish:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: pages
+        uses: actions/configure-pages@v6
+      - run: sh build.sh
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+      - id: publish
+        uses: actions/deploy-pages@v5

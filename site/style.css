@@ -47,7 +47,7 @@ main { align-self: center; width: min(1000px, 100% - 48px); margin: 40px auto 24
 
 h1 { font-size: 25px; font-weight: 600; line-height: 1.2; letter-spacing: -.012em; }
 header p { margin-top: 4px; color: var(--quiet); }
-.controls { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; }
+.controls { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
 
 /* Record */
 .deck { position: relative; aspect-ratio: 440 / 400; }
@@ -91,6 +91,11 @@ header p { margin-top: 4px; color: var(--quiet); }
 .slot:hover { border-color: var(--ink); }
 code.slot { display: block; line-height: 44px; font-size: 15px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
 
+.feed { display: flex; align-items: center; gap: 16px; }
+.feed .slot { flex: 1; min-width: 0; text-overflow: ellipsis; }
+#pick-word { min-width: 34px; text-align: left; }
+.over .slot { border-color: var(--orange); box-shadow: 0 0 0 1px var(--orange); }
+
 /* Scale: a radio's tuning scale. One needle, one choice. */
 .tuner { position: relative; display: grid; gap: 14px; border: 0; padding: 0; min-width: 0; transition: opacity var(--move); }
 .tuner:disabled { opacity: .32; }
@@ -105,7 +110,8 @@ code.slot { display: block; line-height: 44px; font-size: 15px; white-space: now
   flex: 1; cursor: pointer; text-align: center; position: relative;
   background: linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / calc(100% / var(--parts)) 6px repeat-x;
 }
-#quality label { --parts: 12; }
+#quality label, #limit label { --parts: 10; }
+[data-offer="zip"] label { flex: 0 0 calc(100% / 6); }
 .stops input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: inherit; }
 .stops span { display: block; padding: 15px 0 5px; font-size: 14px; color: var(--quiet); transition: color var(--move); }
 .stops label::before {
@@ -122,6 +128,23 @@ code.slot { display: block; line-height: 44px; font-size: 15px; white-space: now
   background: var(--orange); pointer-events: none;
 }
 .settled .needle { transition: transform var(--move); }
+
+/* More: the rare things, folded away */
+summary {
+  width: max-content; padding: 6px 0; margin: -6px 0; cursor: pointer; list-style: none;
+  font-weight: 600; font-size: 14px;
+}
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; display: inline-block; width: 9px; height: 9px; margin-left: 9px;
+  background: linear-gradient(var(--ink), var(--ink)) 50% 50% / 9px 1.5px no-repeat, linear-gradient(var(--ink), var(--ink)) 50% 50% / 1.5px 9px no-repeat; }
+[open] > summary::after { background-size: 9px 1.5px, 0 0; }
+summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 3px; }
+.extras { display: grid; gap: 20px; padding-top: 20px; }
+.cut { display: flex; align-items: center; gap: 14px; border: 0; padding: 0; min-width: 0; font-size: 14px; color: var(--quiet); transition: opacity var(--move); }
+.cut:disabled { opacity: .32; }
+.cut b { flex: 0 0 52px; color: var(--ink); font-weight: 600; }
+.cut label { display: flex; align-items: center; gap: 10px; }
+.cut .slot { width: 84px; height: 38px; padding: 0 10px; }
 
 /* Key: always round, like a small record. The grooves show under the mouse. */
 .key {
@@ -193,6 +216,10 @@ footer button { grid-area: 1 / 2 / 3 / 3; }
   .deck { width: min(230px, 62%); margin: 0 auto; }
   .controls { gap: 22px; }
   .scale b { flex-basis: 56px; }
+  .cut b { flex-basis: 46px; }
+  .cut { gap: 10px; }
+  .cut label { gap: 8px; }
+  .cut .slot { width: 70px; }
   .strip { padding: 0 20px; margin-top: 22px; }
   .run { grid-template-columns: minmax(0, 1fr) auto; gap: 16px; }
   .run .tuner { grid-column: 1 / -1; max-width: 240px; }

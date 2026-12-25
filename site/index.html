@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Holy Video Downloader</title>
-  <meta name="description" content="Paste a link. Keep the video, or just the sound. Free, and it runs on your own computer.">
+  <meta name="description" content="Download videos and sound from a link, and convert, resize, cut or zip your own files. Free, open source, and it runs on your own computer.">
   <meta name="theme-color" content="#d9dad7">
   <meta property="og:title" content="Holy Video Downloader">
-  <meta property="og:description" content="Paste a link. Keep the video, or just the sound.">
+  <meta property="og:description" content="Paste a link or drop your files. Save them in any format you need.">
   <meta property="og:url" content="https://imjustinliao.github.io/Holy-Video-Downloader/">
   <meta property="og:image" content="https://imjustinliao.github.io/Holy-Video-Downloader/card.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -32,14 +32,21 @@
       <div class="controls">
         <header>
           <h1>Holy Video Downloader</h1>
-          <p>Keep the video, or just the sound, from YouTube, Instagram, TikTok, X, Reddit and more.</p>
+          <p>Paste a link or drop your files. Save them in any format you need.</p>
         </header>
 
-        <input class="slot" id="link" type="url" inputmode="url" autocomplete="off" spellcheck="false"
-               placeholder="Paste a link" aria-label="Video link">
+        <div class="feed">
+          <input class="slot" id="link" type="url" inputmode="url" autocomplete="off" spellcheck="false"
+                 placeholder="Paste a link" aria-label="Link or files">
+          <input id="files" type="file" multiple hidden>
+          <button class="key" id="pick" type="button">
+            <span class="cap"><svg viewBox="0 0 24 24"><path id="pick-sign" d="M12 6v12M6 12h12"/></svg></span>
+            <span id="pick-word">Files</span>
+          </button>
+        </div>
 
         <div class="tuner" role="radiogroup" aria-label="Format">
-          <div class="scale">
+          <div class="scale" data-offer="video">
             <b>Video</b>
             <div class="stops">
               <label><input type="radio" name="format" value="mp4" checked><span>MP4</span></label>
@@ -50,7 +57,7 @@
               <label><input type="radio" name="format" value="gif"><span>GIF</span></label>
             </div>
           </div>
-          <div class="scale">
+          <div class="scale" data-offer="audio">
             <b>Audio</b>
             <div class="stops">
               <label><input type="radio" name="format" value="mp3"><span>MP3</span></label>
@@ -61,21 +68,57 @@
               <label><input type="radio" name="format" value="opus"><span>Opus</span></label>
             </div>
           </div>
+          <div class="scale" data-offer="image">
+            <b>Image</b>
+            <div class="stops">
+              <label><input type="radio" name="format" value="jpg"><span>JPG</span></label>
+              <label><input type="radio" name="format" value="png"><span>PNG</span></label>
+              <label><input type="radio" name="format" value="webp"><span>WebP</span></label>
+              <label><input type="radio" name="format" value="avif"><span>AVIF</span></label>
+              <label><input type="radio" name="format" value="ico"><span>ICO</span></label>
+              <label><input type="radio" name="format" value="pdf"><span>PDF</span></label>
+            </div>
+          </div>
+          <div class="scale" data-offer="zip" hidden>
+            <b>Zip</b>
+            <div class="stops">
+              <label><input type="radio" name="format" value="pack"><span>Pack</span></label>
+              <label><input type="radio" name="format" value="unpack"><span>Unpack</span></label>
+            </div>
+          </div>
           <i class="needle"></i>
         </div>
 
         <fieldset class="tuner" id="quality" role="radiogroup" aria-label="Quality">
           <div class="scale">
-            <b>Quality</b>
-            <div class="stops">
-              <label><input type="radio" name="quality" value="480"><span>480p</span></label>
-              <label><input type="radio" name="quality" value="720"><span>720p</span></label>
-              <label><input type="radio" name="quality" value="1080" checked><span>1080p</span></label>
-              <label><input type="radio" name="quality" value="best"><span>Best</span></label>
-            </div>
+            <b id="quality-name">Quality</b>
+            <div class="stops"></div>
           </div>
           <i class="needle"></i>
         </fieldset>
+
+        <details id="more">
+          <summary>More</summary>
+          <div class="extras">
+            <fieldset class="tuner" id="limit" role="radiogroup" aria-label="Fit under">
+              <div class="scale">
+                <b>Fit in</b>
+                <div class="stops">
+              <label><input type="radio" name="limit" value="" checked><span>Any size</span></label>
+              <label><input type="radio" name="limit" value="10"><span>10 MB</span></label>
+              <label><input type="radio" name="limit" value="25"><span>25 MB</span></label>
+              <label><input type="radio" name="limit" value="100"><span>100 MB</span></label>
+                </div>
+              </div>
+              <i class="needle"></i>
+            </fieldset>
+            <fieldset class="cut" id="cut">
+              <b>Cut</b>
+              <label>From <input class="slot" id="start" placeholder="0:00" autocomplete="off" inputmode="text"></label>
+              <label>to <input class="slot" id="end" placeholder="end" autocomplete="off" inputmode="text"></label>
+            </fieldset>
+          </div>
+        </details>
 
         <div class="action">
           <button class="key main" id="go">
@@ -111,13 +154,13 @@
 
     <section class="strip" id="pair" hidden>
       <img id="code" alt="Code to scan with your phone" width="148" height="148">
-      <p><strong>Scan this with your phone's camera.</strong> The phone has to be on the same Wi-Fi. This computer does the downloading, and the phone keeps the file. Anyone with this code can use the helper until you turn it off.
+      <p><strong>Scan this with your phone's camera.</strong> The phone has to be on the same Wi-Fi. This computer does the work, and the phone keeps the file. Anyone with this code can use the helper until you turn it off.
         <span id="address"></span></p>
     </section>
 
     <section class="strip" id="setup" hidden>
-      <p><strong id="setup-title">Start the helper.</strong> <span id="setup-text">The downloading happens on your own computer. Run this line in <span class="app">Terminal</span> and the player opens, ready to use.</span></p>
-      <p class="only-phone"><strong>This needs a computer.</strong> Open this page on your Mac, Windows or Linux machine and start the helper. Then press “Use on your phone” there, scan the code, and this phone can download too.</p>
+      <p><strong id="setup-title">Start the helper.</strong> <span id="setup-text">The work happens on your own computer, so nothing is uploaded. Run this line in <span class="app">Terminal</span> and the player opens, ready to use.</span></p>
+      <p class="only-phone"><strong>This needs a computer.</strong> Open this page on your Mac, Windows or Linux machine and start the helper. Then press “Use on your phone” there, scan the code, and this phone can use it too.</p>
       <div class="run">
         <div class="tuner" role="radiogroup" aria-label="Computer">
           <div class="scale"><div class="stops">
@@ -137,7 +180,7 @@
   </main>
 
   <footer>
-    <p>Works with most sites that play video. Only save what you have the right to keep.</p>
+    <p>Links from YouTube, Instagram, TikTok, X, Reddit and most sites that play video. Only save what you have the right to keep.</p>
     <p>Built by <a href="https://imjustinliao.com" rel="author">Justin Liao</a>, on <a href="https://x.com/imjustinliao" rel="me">X</a> and <a href="https://github.com/imjustinliao" rel="me">GitHub</a>. <a href="https://github.com/imjustinliao/Holy-Video-Downloader">Open source</a>, so make it yours.</p>
     <button id="phone" type="button" hidden>Use on your phone</button>
   </footer>

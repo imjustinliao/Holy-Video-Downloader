@@ -1,12 +1,14 @@
 # /// script
-# requires-python = ">=3.10"
-# dependencies = ["yt-dlp[default,curl-cffi,deno]", "imageio-ffmpeg", "segno"]
+# requires-python = ">=3.12"
+# dependencies = [
+#   "yt-dlp[default,curl-cffi,deno]", "imageio-ffmpeg", "segno", "pillow>=12", "pillow-heif", "pypdfium2",
+# ]
 # ///
 """Holy Video Downloader: the helper.
 
-Runs on your own computer. It serves the page at http://localhost:4873 and does
-the downloading (yt-dlp) and the converting (ffmpeg). Nothing is sent to a
-server of ours, because there isn't one.
+Runs on your own computer. It serves the page at http://localhost:4873, does the
+downloading (yt-dlp) and hands files to convert.py. Nothing is sent to a server
+of ours, because there isn't one.
 """
 
 import base64
@@ -17,6 +19,7 @@ import os
 import re
 import secrets
 import shutil
+import signal
 import socket
 import subprocess
 import sys
@@ -29,30 +32,31 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, urlsplit
 
-import imageio_ffmpeg
+import convert
 import segno
 import yt_dlp
+from convert import ARCHIVE, AUDIO, FFMPEG, IMAGE, VIDEO, Problem, Stopped
 from yt_dlp.utils import DownloadCancelled, sanitize_filename
 
 PORT = int(os.environ.get("HOLY_PORT", "4873"))
 FOLDER = Path(os.environ.get("HOLY_FOLDER", Path.home() / "Downloads"))
 SITE = Path(__file__).resolve().parent.parent / "site"
-FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
 
-VIDEO = ("mp4", "mov", "mkv", "webm", "avi", "gif")
-AUDIO = ("mp3", "m4a", "wav", "flac", "ogg", "opus")
-VIDEO_QUALITY = ("best", "1080", "720", "480")
-AUDIO_QUALITY = ("best", "320", "192", "128")
+# The second scale on the page, by kind of format. "best" is for links, "same" for files.
+QUALITY = {
+    "video": ("best", "same", "480", "720", "1080", "2160"),
+    "audio": ("best", "same", "320", "192", "128"),
+    "image": ("best", "same", "25", "50", "200", "400"),
+    "archive": ("best", "same"),
+}
+LIMITS = (10, 25, 100)  # megabytes
 BROWSERS = ("chrome", "safari", "firefox", "edge", "brave")
-GIF_SECONDS = 30
+LARGEST_FILE = 20_000_000_000
 
 
-class Problem(Exception):
-    """Something the person can read and act on."""
-
-    def __init__(self, message, code="failed"):
-        super().__init__(message)
-        self.code = code
+def kind_of(fmt):
+    return next((k for k, all_ in (("video", VIDEO), ("audio", AUDIO), ("image", IMAGE), ("archive", ARCHIVE))
+                 if fmt in all_), None)
 
 
 # ---------------------------------------------------------------- yt-dlp
@@ -136,90 +140,83 @@ def look(url, signin=None):
         }
 
 
+def cover(ydl, info):
+    """The video's own thumbnail, as bytes."""
+    with ydl.urlopen(info["thumbnail"]) as reply:
+        return reply.read(20_000_000)
+
+
 def picture(ydl, info):
     """The thumbnail as a data address, so the page never contacts the site itself."""
     try:
-        with ydl.urlopen(info["thumbnail"]) as reply:
-            kind = (reply.headers.get("Content-Type") or "").split(";")[0]
-            data = reply.read(3_000_001)
-        if kind in ("image/jpeg", "image/png", "image/webp") and len(data) <= 3_000_000:
-            return f"data:{kind};base64,{base64.b64encode(data).decode()}"
+        return as_address(cover(ydl, info))
     except Exception:
-        pass
-    return None
+        return None
 
 
-# ---------------------------------------------------------------- ffmpeg
-
-def inspect(path):
-    """Codecs and length of a file, read from ffmpeg's own description."""
-    text = subprocess.run([FFMPEG, "-hide_banner", "-i", str(path)], capture_output=True,
-                          text=True, encoding="utf-8", errors="replace").stderr
-    found = {"video": None, "audio": None, "seconds": None}
-    for line in text.splitlines():
-        stream = re.search(r"Stream #.*?: (Video|Audio): (\w+)", line)
-        if stream and "attached pic" not in line:
-            kind = stream[1].lower()
-            found[kind] = found[kind] or stream[2].lower()
-    length = re.search(r"Duration: (\d+):(\d+):([\d.]+)", text)
-    if length:
-        found["seconds"] = int(length[1]) * 3600 + int(length[2]) * 60 + float(length[3])
-    return found
+def as_address(data):
+    kinds = ((b"\xff\xd8", "jpeg"), (b"\x89PNG", "png"), (b"RIFF", "webp"))
+    kind = next((k for start, k in kinds if data and data.startswith(start)), None)
+    return f"data:image/{kind};base64,{base64.b64encode(data).decode()}" if kind and len(data) < 3_000_000 else None
 
 
-def recipe(fmt, quality, has, software=False):
-    """ffmpeg output arguments. Copies a stream whenever the new file can hold it."""
-    v, a = has["video"], has["audio"]
-    if fmt in AUDIO:
-        if not a:
-            raise Problem("This video has no sound to save.")
-        rate = None if quality == "best" else f"{quality}k"
-        codec = {
-            "mp3": ["libmp3lame", *(["-b:a", rate] if rate else ["-q:a", "0"])],
-            "m4a": ["copy"] if a == "aac" and not rate else ["aac", "-b:a", rate or "256k"],
-            "wav": ["pcm_s16le"],
-            "flac": ["flac"],
-            "ogg": ["copy"] if a == "vorbis" and not rate else ["libvorbis", *(["-b:a", rate] if rate else ["-q:a", "7"])],
-            "opus": ["copy"] if a == "opus" and not rate else ["libopus", "-b:a", rate or "192k"],
-        }[fmt]
-        return ["-map", "0:a:0", "-vn", "-c:a", *codec]
-    if not v:
-        raise Problem("This link only has sound. Pick an audio format.")
-    if fmt == "gif":
-        return ["-t", str(GIF_SECONDS), "-an", "-filter_complex",
-                "[0:v:0]fps=12,scale='min(480,iw)':-2:flags=lanczos,split[a][b];"
-                "[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4"]
-    maps = ["-map", "0:v:0", "-map", "0:a:0?"]
-    if fmt == "mkv":
-        return [*maps, "-c", "copy"]
-    if fmt in ("mp4", "mov"):
-        if v in ("h264", "hevc"):
-            video = ["copy", *(["-tag:v", "hvc1"] if v == "hevc" else [])]
-        elif sys.platform == "darwin" and not software:
-            video = ["h264_videotoolbox", "-q:v", "65", "-pix_fmt", "yuv420p"]
-        else:
-            video = ["libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p"]
-        audio = ["copy"] if a in ("aac", "mp3") else ["aac", "-b:a", "192k"]
-        return [*maps, "-c:v", *video, "-c:a", *audio, "-movflags", "+faststart"]
-    if fmt == "webm":
-        video = ["copy"] if v in ("vp8", "vp9", "av1") else [
-            "libvpx-vp9", "-crf", "32", "-b:v", "0", "-row-mt", "1", "-deadline", "realtime", "-cpu-used", "5"]
-        audio = ["copy"] if a in ("opus", "vorbis") else ["libopus", "-b:a", "160k"]
-        return [*maps, "-c:v", *video, "-c:a", *audio]
-    return [*maps, "-c:v", "mpeg4", "-q:v", "3", "-c:a", "libmp3lame", "-q:a", "2"]  # avi
+# ---------------------------------------------------------------- files handed over by the page
+
+class Files:
+    """Copies of the files the page gave us. They go when the page lets go of them, or when the helper stops."""
+
+    folder = Path(tempfile.mkdtemp(prefix="holy-files-"))
+    known = {}
+
+    @classmethod
+    def add(cls, name, stream, size):
+        name = sanitize_filename(Path(name.replace("\\", "/")).name)[:150] or "file"
+        if size > min(LARGEST_FILE, shutil.disk_usage(cls.folder).free - 1_000_000_000):
+            raise Problem("There isn't enough space on this computer for that file.")
+        id_ = uuid.uuid4().hex
+        path = cls.folder / id_
+        try:
+            with path.open("wb") as file:
+                left = size
+                while left:
+                    block = stream.read(min(left, 1 << 20))
+                    if not block:
+                        raise Problem("The file didn't arrive completely. Try again.")
+                    file.write(block)
+                    left -= len(block)
+            about = convert.describe(path, name)
+        except BaseException:
+            path.unlink(missing_ok=True)
+            raise
+        cls.known[id_] = {"path": path, "name": name, "kind": about["kind"]}
+        return about | {"id": id_, "name": name, "size": size, "picture": as_address(about["picture"])}
+
+    @classmethod
+    def forget(cls, ids):
+        for id_ in ids:
+            file = cls.known.pop(id_, None)
+            if file:
+                file["path"].unlink(missing_ok=True)
+        return {}
+
+    @classmethod
+    def clear(cls):
+        shutil.rmtree(cls.folder, ignore_errors=True)
 
 
-# ---------------------------------------------------------------- one download
+# ---------------------------------------------------------------- one job: get it, turn it, keep it
 
 class Job:
-    def __init__(self, url, fmt, quality, signin):
+    def __init__(self, want, phone=False):
         self.id = uuid.uuid4().hex
-        self.url, self.fmt, self.quality, self.signin = url, fmt, quality, signin
-        self.state, self.percent, self.note, self.code = "downloading", 0, "", ""
+        self.want, self.fmt, self.phone = want, want["format"], phone
+        self.url, self.signin = want.get("url"), want.get("signin")
+        self.state = "downloading" if self.url else "converting"
+        self.percent, self.note, self.code = 0, "", ""
         self.file = None
         self.stopped = threading.Event()
         self.process = None
-        self.parts = []
+        self.parts, self.expected = [], 1
 
     def public(self):
         return {"id": self.id, "state": self.state, "percent": round(self.percent), "note": self.note,
@@ -227,28 +224,38 @@ class Job:
 
     def stop(self):
         self.stopped.set()
-        if self.process:
-            self.process.terminate()
+        process = self.process
+        if process:
+            process.terminate()
 
     def run(self):
         FOLDER.mkdir(parents=True, exist_ok=True)
         work = Path(tempfile.mkdtemp(prefix="holy-"))
         try:
-            source, title = self.fetch(work)
+            if self.url:
+                sources = [self.fetch(work)]
+            else:
+                sources = [(f["path"], f["name"], f["kind"]) for f in self.want["files"]]
             self.state, self.percent = "converting", 0
-            made = self.convert(source, work / f"made.{self.fmt}")
-            self.file = self.keep(made, title)
-            if self.fmt == "gif" and (inspect(source)["seconds"] or 0) > GIF_SECONDS:
-                self.note = f"A GIF keeps the first {GIF_SECONDS} seconds."
+            made = self.turn(sources, work)
+            self.file = self.keep(made, work)
             self.percent, self.state = 100, "done"  # last, because the page stops asking here
         except Exception as error:
             if self.stopped.is_set():
                 self.state = "stopped"
             else:
-                problem = error if isinstance(error, Problem) else explain(error, site_name(self.url))
+                problem = error if isinstance(error, Problem) else self.explain(error)
                 self.note, self.code, self.state = str(problem), problem.code, "failed"
         finally:
             shutil.rmtree(work, ignore_errors=True)
+
+    def explain(self, error):
+        if self.url:
+            return explain(error, site_name(self.url))
+        print(f"  {type(error).__name__}: {error}", file=sys.stderr)
+        return Problem("The file couldn't be converted. Try another format.")
+
+    # -- get it
 
     def progress(self, d):
         if self.stopped.is_set():
@@ -261,13 +268,11 @@ class Job:
         total = d.get("total_bytes") or d.get("total_bytes_estimate")
         share = d.get("downloaded_bytes", 0) / total if total else 0
         # Picture and sound often arrive as two files. The picture is most of the wait.
-        wanted = len((d.get("info_dict") or {}).get("requested_formats") or []) or self.expected
-        if wanted > 1:
+        if self.expected > 1:
             share = 0.9 * share if len(self.parts) == 1 else 0.9 + 0.1 * share
         self.percent = max(self.percent, min(share, 1) * 100)
 
     def fetch(self, work):
-        self.expected = 1
         options = base_options(self.signin)
         options.update(outtmpl=str(work / "source.%(ext)s"), progress_hooks=[self.progress],
                        merge_output_format="mkv")
@@ -276,11 +281,18 @@ class Job:
             options["format_sort"] = {"m4a": ["acodec:m4a"], "opus": ["acodec:opus"]}.get(self.fmt, [])
         else:
             options["format"] = "bv*+ba/b"
-            size = "480" if self.fmt == "gif" else self.quality
+            size = "480" if self.fmt == "gif" else self.want["quality"]
             codecs = {"webm": ["vcodec:vp9", "acodec:opus"], "mkv": []}.get(self.fmt, ["vcodec:h264", "acodec:m4a"])
             options["format_sort"] = ["res" if size == "best" else f"res:{size}", *codecs]
         with yt_dlp.YoutubeDL(options) as ydl:
             info = first_entry(ydl.extract_info(self.url, download=False))
+            title = info.get("title") or "video"
+            if self.fmt in IMAGE:
+                if not info.get("thumbnail"):
+                    raise Problem("This video has no cover picture.")
+                path = work / "source"
+                path.write_bytes(cover(ydl, info))
+                return path, title, "image"
             if info.get("is_live"):
                 raise Problem("This is live right now. Try again when it has ended.")
             self.expected = len(info.get("requested_formats") or [1])
@@ -288,46 +300,94 @@ class Job:
         files = [f for f in work.iterdir() if f.stem == "source" and f.suffix != ".part"]
         if not files:
             raise Problem("The site sent nothing back. Try again in a minute.")
-        return max(files, key=lambda f: f.stat().st_size), info.get("title") or "video"
+        return max(files, key=lambda f: f.stat().st_size), title, "video"
 
-    def convert(self, source, target):
-        has = inspect(source)
-        arguments = recipe(self.fmt, self.quality, has)
-        if not self.ffmpeg(source, target, arguments, has["seconds"]):
-            if "h264_videotoolbox" not in arguments:
-                raise Problem("The file couldn't be converted. Try another format.")
-            if not self.ffmpeg(source, target, recipe(self.fmt, self.quality, has, True), has["seconds"]):
-                raise Problem("The file couldn't be converted. Try another format.")
-        return target
+    # -- turn it
 
-    def ffmpeg(self, source, target, arguments, seconds):
-        if self.stopped.is_set():
-            raise DownloadCancelled()
-        if self.fmt == "gif":
-            seconds = min(seconds or GIF_SECONDS, GIF_SECONDS)
-        command = [FFMPEG, "-hide_banner", "-loglevel", "error", "-nostdin", "-y", "-i", str(source),
-                   *arguments, "-progress", "pipe:1", str(target)]
-        self.process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                                        text=True, encoding="utf-8", errors="replace")
-        with self.process.stdout as lines:
-            for line in lines:
-                at = re.match(r"out_time_us=(\d+)", line)
-                if at and seconds:
-                    self.percent = min(99, int(at[1]) / 1e6 / seconds * 100)
-        good = self.process.wait() == 0
-        self.process = None
-        if self.stopped.is_set():
-            raise DownloadCancelled()
-        return good and target.exists() and target.stat().st_size > 0
+    def turn(self, sources, work):
+        """Returns (path, name) pairs. The names are what the person will see."""
+        stopped = self.stopped.is_set
+        stem = (lambda name: name) if self.url else (lambda name: Path(name).stem)
+        if self.fmt == "pack":
+            target = work / "made.zip"
+            convert.pack([(path, name) for path, name, _ in sources], target, stopped, self.share(0, 1))
+            return [(target, f"{stem(sources[0][1]) if len(sources) == 1 else f'{len(sources)} files'}.zip")]
 
-    def keep(self, made, title):
-        name = sanitize_filename(title).strip(" .") or "video"
-        name = name.encode()[:150].decode(errors="ignore").strip()
-        target, n = FOLDER / f"{name}.{self.fmt}", 2
+        made, images = [], []
+        for index, (path, name, kind) in enumerate(sources):
+            if stopped():
+                raise Stopped()
+            share = self.share(index, len(sources))
+            target = work / f"made-{index}"
+            if self.fmt == "unpack":
+                convert.unpack(path, target)
+                made.append((target, re.sub(r"(\.tar)?\.\w+$", "", name) or name))
+            elif self.fmt in IMAGE:
+                percent = int(self.want["quality"]) if self.want["quality"].isdigit() else 100
+                pages = (convert.resize_image(p, percent) for p in convert.pictures(path, kind))
+                if self.fmt == "pdf":
+                    images.extend(pages)
+                else:
+                    for number, page in enumerate(pages, 1):
+                        if stopped():
+                            raise Stopped()
+                        out = work / f"made-{index}-{number}"
+                        convert.save_image(page, out, self.fmt, self.want["limit"])
+                        made.append((out, f"{stem(name)}{f' {number}' if kind == 'pdf' else ''}.{self.fmt}"))
+                if percent > 100:
+                    self.note = "Made larger. That can't add detail the original didn't have."
+            else:
+                target = target.with_suffix(f".{self.fmt}")
+                # A link's picture size was chosen when it was downloaded, so there is nothing left to resize.
+                quality = "best" if self.url and self.fmt in VIDEO else self.want["quality"]
+                self.note = convert.make_media(
+                    path, target, self.fmt, quality, start=self.want["start"], end=self.want["end"],
+                    limit=self.want["limit"], on_progress=share, on_process=self.hold, stopped=stopped) or self.note
+                made.append((target, f"{stem(name)}.{self.fmt}"))
+            share(1)
+        if images:
+            target = work / "made.pdf"
+            convert.make_pdf(images, target)
+            made = [(target, f"{stem(sources[0][1]) if len(sources) == 1 else f'{len(sources)} pictures'}.pdf")]
+        return made
+
+    def hold(self, process):
+        self.process = process
+
+    def share(self, index, count):
+        def report(part):
+            self.percent = min(99, (index + part) / count * 100)
+        return report
+
+    # -- keep it
+
+    def keep(self, made, work):
+        """One result is a file. Several are a folder, or a zip for a phone, which can only take one file."""
+        if len(made) == 1:
+            path, name = made[0]
+        elif self.phone:
+            path, name = work / "all.zip", f"{len(made)} files.zip"
+            convert.pack(made, path, self.stopped.is_set)
+        else:
+            path, name, taken = work / "all", f"{len(made)} files", set()
+            path.mkdir()
+            for each, its_name in made:
+                shutil.move(str(each), path / convert.unique(self.safe(its_name), taken))
+        name = self.safe(name)
+        suffix = "" if path.is_dir() else Path(name).suffix
+        stem = name.removesuffix(suffix)
+        target, n = FOLDER / name, 2
         while target.exists():
-            target, n = FOLDER / f"{name} ({n}).{self.fmt}", n + 1
-        shutil.move(str(made), target)
+            target, n = FOLDER / f"{stem} ({n}){suffix}", n + 1
+        shutil.move(str(path), target)
         return target
+
+    @staticmethod
+    def safe(name):
+        path = Path(name)
+        suffix = path.suffix if len(path.suffix) < 8 else ""
+        stem = sanitize_filename(name.removesuffix(suffix)).strip(" .") or "file"
+        return stem.encode()[:150].decode(errors="ignore").strip() + suffix
 
 
 JOBS = {}
@@ -401,6 +461,40 @@ def read_request(body):
     if signin and signin not in BROWSERS:
         raise Problem("Unknown browser.")
     return url, signin
+
+
+def seconds_of(text):
+    """'1:30' or '90' to seconds. Empty is None."""
+    text = str(text or "").strip()
+    if not text:
+        return None
+    if not re.fullmatch(r"(\d+:){0,2}\d+(\.\d+)?", text):
+        raise Problem("Write times like 1:30.", "time")
+    total = 0
+    for part in text.split(":"):
+        total = total * 60 + float(part)
+    return total
+
+
+def read_want(body):
+    """Everything the page may ask for, checked against short lists. Nothing is passed on as it came."""
+    fmt, quality, limit = body.get("format"), body.get("quality") or "best", body.get("limit") or None
+    kind = kind_of(fmt)
+    if not kind or quality not in QUALITY[kind] or limit not in (None, *LIMITS):
+        raise Problem("Unknown format.")
+    want = {"format": fmt, "quality": quality, "limit": limit and limit * 1_000_000,
+            "start": seconds_of(body.get("start")), "end": seconds_of(body.get("end"))}
+    if want["end"] is not None and want["end"] <= (want["start"] or 0):
+        raise Problem("The cut has to end after it starts.", "time")
+    if body.get("files"):
+        want["files"] = [Files.known.get(str(id_)) for id_ in list(body["files"])[:500]]
+        if not all(want["files"]):
+            raise Problem("Those files are gone. Choose them again.", "files")
+        return want
+    if kind == "archive":
+        raise Problem("Choose files to zip.")
+    want["url"], want["signin"] = read_request(body)
+    return want
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -496,7 +590,7 @@ class Handler(BaseHTTPRequestHandler):
         file = re.fullmatch(r"/api/jobs/(\w+)/file", path)
         if file:
             job = JOBS.get(file[1])
-            if job and job.file and job.file.exists():
+            if job and job.file and job.file.is_file():
                 return self.send_file(job.file)
             return self.send(404, {"error": "The file has been moved or deleted."})
         if path.startswith("/api/jobs/"):
@@ -514,7 +608,11 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(403, {"error": "Not allowed."})
         try:
             size = int(self.headers.get("Content-Length") or 0)
-            if size > 20_000 or "application/json" not in self.headers.get("Content-Type", ""):
+            address = urlsplit(self.path)
+            if address.path == "/api/files" and self.headers.get("Content-Type") == "application/octet-stream":
+                self.close_connection = True  # if we refuse a file halfway, the rest must not be read as a request
+                return self.send(200, Files.add(parse_qs(address.query).get("name", ["file"])[0], self.rfile, size))
+            if size > 60_000 or "application/json" not in self.headers.get("Content-Type", ""):
                 return self.send(400, {"error": "Bad request."})
             body = json.loads(self.rfile.read(size) or b"{}")
             self.send(200, self.act(urlsplit(self.path).path, body if isinstance(body, dict) else {}))
@@ -532,12 +630,10 @@ class Handler(BaseHTTPRequestHandler):
             return Phone.close()
         if path == "/api/look":
             return look(*read_request(body))
+        if path == "/api/files/forget":
+            return Files.forget([str(id_) for id_ in body.get("ids") or []])
         if path == "/api/jobs":
-            url, signin = read_request(body)
-            fmt, quality = body.get("format"), body.get("quality") or "best"
-            if fmt not in VIDEO + AUDIO or quality not in (VIDEO_QUALITY if fmt in VIDEO else AUDIO_QUALITY):
-                raise Problem("Unknown format.")
-            job = Job(url, fmt, quality, signin)
+            job = Job(read_want(body), bool(self.phone))
             JOBS[job.id] = job
             threading.Thread(target=job.run, daemon=True).start()
             return job.public()
@@ -561,17 +657,26 @@ def main():
     except OSError:
         print(f"\n  Already running. Open {address}\n")
         webbrowser.open(address)
+        Files.clear()
         return
     print(f"\n  Holy Video Downloader is on: {address}")
     print(f"  Files are saved in {FOLDER}")
     print("  Keep this window open. Press Ctrl+C to turn it off.\n", flush=True)
     if "--no-open" not in sys.argv:
         webbrowser.open(address)
+
+    def leave(*_):
+        raise KeyboardInterrupt
+
+    for name in ("SIGTERM", "SIGHUP"):  # closing the window counts as turning it off
+        if hasattr(signal, name):
+            signal.signal(getattr(signal, name), leave)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
         for job in JOBS.values():
             job.stop()
+        Files.clear()
         print("\n  Off.")
 
 

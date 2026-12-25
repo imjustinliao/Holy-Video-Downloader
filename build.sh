@@ -9,7 +9,7 @@ SITE_URL="${SITE_URL%/}"
 
 rm -rf dist
 mkdir -p dist/pack/helper
-cp helper/helper.py dist/pack/helper/
+cp helper/*.py dist/pack/helper/
 cp -R site dist/pack/site
 for file in index.html app.js start.sh start.ps1; do
   sed "s|$HERE|$SITE_URL|g" "site/$file" > "dist/pack/site/$file"

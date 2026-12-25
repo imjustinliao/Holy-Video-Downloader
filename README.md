@@ -2,7 +2,13 @@
 
 [![The player: a record, a link field and a tuning scale for the format](site/card.png)](https://imjustinliao.github.io/Holy-Video-Downloader/)
 
-Paste a link. Keep the video, or just the sound, from YouTube, Instagram, TikTok, X, Reddit and [many more](https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md).
+Paste a link or drop your files. Save them in any format you need.
+
+- **Download** video or sound from YouTube, Instagram, TikTok, X, Reddit and [many more](https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md).
+- **Convert** your own videos, sound and pictures, one or hundreds at a time.
+- **Resize** from 25% to 4×, or to 480p, 720p, 1080p or 4K.
+- **Cut** a piece out, or **fit** a file in 10, 25 or 100 MB.
+- **Zip and unzip**, turn pictures into a PDF, a PDF into pictures, or a video into a still.
 
 An experiment. Sites change often, so some links will fail on some days.
 
@@ -26,14 +32,20 @@ The player opens in your browser. To use it from a phone, press “Use on your p
 
 | | |
 |---|---|
-| Video | MP4, MOV, MKV, WebM, AVI, GIF (first 30 seconds) |
+| Video | MP4, MOV, MKV, WebM, AVI, GIF (up to 30 seconds) |
 | Audio | MP3, M4A, WAV, FLAC, OGG, Opus |
+| Image | JPG, PNG, WebP, AVIF, ICO, PDF |
+| Zip | pack anything, unpack ZIP and TAR |
+
+It reads far more than it writes: anything ffmpeg can play, plus HEIC photos from an iPhone, TIFF, BMP and PDF. It doesn't convert documents such as Word files.
+
+Making something larger doesn't add detail that wasn't there. Converted pictures leave out hidden details such as where a photo was taken.
 
 MP4 and MOV are always made to play everywhere. Above 1080p that usually means converting, which takes a while.
 
 ## How it works
 
-The website is only a page. The work is done by a small helper on your own computer: [yt-dlp](https://github.com/yt-dlp/yt-dlp) downloads and [ffmpeg](https://ffmpeg.org) converts. There is no server, so nobody sees your links.
+The website is only a page. The work is done by a small helper on your own computer: [yt-dlp](https://github.com/yt-dlp/yt-dlp) downloads, and [ffmpeg](https://ffmpeg.org), [Pillow](https://python-pillow.org) and [pdfium](https://pdfium.googlesource.com/pdfium/) convert. There is no server, so nobody sees your links or your files.
 
 - Only the helper's own page can talk to it. Requests from other websites are refused.
 - Phone use is off until you turn it on. Then a phone needs the key in the code, which changes every time. It's plain HTTP on your own network, so don't turn it on over public Wi-Fi.
