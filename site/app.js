@@ -582,6 +582,7 @@ function letter() {
   if (note.open) return;
   try { localStorage.setItem(SEEN, "1"); } catch { /* private windows may refuse: then it greets again */ }
   note.showModal();
+  note.focus();  // the letter itself, so no button looks already chosen
   move(note, [{ transform: "translate(30%, -130%) rotate(26deg)" }, { transform: "translate(-1%, 2%) rotate(-4deg)", offset: .6 }, { transform: "translate(0, -.6%) rotate(-.4deg)", offset: .82 }, {}], 760, 11);
 }
 function greet() {
