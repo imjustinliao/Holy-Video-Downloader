@@ -1,6 +1,6 @@
 "use strict";
 
-const HOME = "https://imjustinliao.github.io/Holy-Video-Downloader";
+const HOME = "https://imjustinliao.github.io/Holy-Video-Downloader"; // build.sh puts a fork's own address here
 const COMMAND = {
   unix: `curl -fsSL ${HOME}/start.sh | sh`,
   windows: `irm ${HOME}/start.ps1 | iex`,
@@ -22,7 +22,9 @@ const $ = (id) => document.getElementById(id);
 const chosen = (name) => document.querySelector(`input[name="${name}"]:checked`).value;
 
 // The same page is served by the helper (it works) and by GitHub Pages (it shows how to start).
-const local = ["localhost", "127.0.0.1"].includes(location.hostname) && !location.search.includes("public");
+// A phone reaches the helper through a plain network address.
+const local = /^(localhost|\d+\.\d+\.\d+\.\d+)$/.test(location.hostname) && !location.search.includes("public");
+let phone = false;
 
 const quality = { video: "1080", audio: "best" };
 let job = null;      // the running download's id
@@ -123,7 +125,8 @@ function clock(seconds) {
 
 function fail(error) {
   say(error.message, "");
-  if (error.code === "signin") {
+  if (error.code === "signin" && phone) say(error.message, "Open this link on the computer instead.");
+  else if (error.code === "signin") {
     $("signin-title").textContent = error.message;
     say("Sign-in needed", signin() ? "That browser isn't signed in. Try another." : "Choose a browser below.");
     $("signin").hidden = false;
@@ -182,7 +185,7 @@ async function download() {
     }
     if (now.state === "done") {
       last = now.id;
-      say(now.file, now.note || `Saved in ${now.folder}`);
+      say(now.file, now.note || (phone ? "Ready to save on this phone" : `Saved in ${now.folder}`));
       $("show").hidden = false;
       setArm(1);
       setTimeout(() => job || setArm(null), 1200);
@@ -216,7 +219,21 @@ $("player").addEventListener("submit", (event) => {
   else if ($("word").textContent === "Download") download();
 });
 
-$("show").addEventListener("click", () => ask(`/api/jobs/${last}/show`, {}).catch(fail));
+$("show").addEventListener("click", () => {
+  if (phone) location.assign(`/api/jobs/${last}/file`);
+  else ask(`/api/jobs/${last}/show`, {}).catch(fail);
+});
+
+$("phone").addEventListener("click", async () => {
+  const opening = $("pair").hidden;
+  try {
+    const door = await ask(opening ? "/api/phone" : "/api/phone/off", {});
+    if (opening) { $("code").src = door.code; $("address").textContent = door.address; }
+    $("pair").hidden = !opening;
+    $("phone").textContent = opening ? "Turn off phone" : "Use on your phone";
+    if (opening) $("pair").scrollIntoView({ block: "nearest", behavior: "smooth" });
+  } catch (error) { fail(error); }
+});
 
 $("copy").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText($("command").textContent); } catch {
@@ -247,7 +264,11 @@ if (format) format.checked = true;
 tune();
 if (local) {
   if (handed.get("url")) { $("link").value = handed.get("url"); history.replaceState(null, "", "/"); look(); }
-  ask("/api/status").catch(() => {});
+  ask("/api/status").then((status) => {
+    phone = status.phone;
+    $("phone").hidden = phone;
+    if (phone) $("show").lastElementChild.textContent = "Save";
+  }).catch(() => {});
 } else {
   needHelper();
 }

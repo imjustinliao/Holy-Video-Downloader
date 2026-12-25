@@ -1,7 +1,19 @@
 #!/bin/sh
 # Puts together what GitHub Pages serves: the site, plus the pack the start scripts fetch.
+# With SITE_URL set, the address in the files becomes that one, so a fork installs itself.
 set -eu
 cd "$(dirname "$0")"
+HERE=https://imjustinliao.github.io/Holy-Video-Downloader
+SITE_URL="${SITE_URL:-$HERE}"
+SITE_URL="${SITE_URL%/}"
+
 rm -rf dist
-cp -R site dist
-tar -czf dist/app.tar.gz helper/helper.py site
+mkdir -p dist/pack/helper
+cp helper/helper.py dist/pack/helper/
+cp -R site dist/pack/site
+for file in index.html app.js start.sh start.ps1; do
+  sed "s|$HERE|$SITE_URL|g" "site/$file" > "dist/pack/site/$file"
+done
+cp -R dist/pack/site/. dist/
+tar -czf dist/app.tar.gz -C dist/pack helper site
+rm -rf dist/pack

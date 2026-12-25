@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["yt-dlp[default,curl-cffi,deno]", "imageio-ffmpeg"]
+# dependencies = ["yt-dlp[default,curl-cffi,deno]", "imageio-ffmpeg", "segno"]
 # ///
 """Holy Video Downloader: the helper.
 
@@ -10,22 +10,27 @@ server of ours, because there isn't one.
 """
 
 import base64
+import hmac
 import json
 import mimetypes
 import os
 import re
+import secrets
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
 import threading
 import uuid
 import webbrowser
+from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, quote, urlsplit
 
 import imageio_ffmpeg
+import segno
 import yt_dlp
 from yt_dlp.utils import DownloadCancelled, sanitize_filename
 
@@ -338,6 +343,53 @@ def show(path):
         subprocess.Popen(["xdg-open", str(path.parent)])
 
 
+# ---------------------------------------------------------------- phones
+
+class Phone:
+    """A second door, for a phone on the same Wi-Fi. Closed until someone opens it.
+
+    It listens on this computer's address on the local network and only lets in a
+    browser that has the key from the code on the screen. A new key every time.
+    """
+
+    server = None
+    lock = threading.Lock()
+
+    @classmethod
+    def open(cls):
+        with cls.lock:
+            if not cls.server:
+                try:
+                    address = local_address()
+                    cls.server = ThreadingHTTPServer((address, PORT + 1), Handler)
+                except OSError:
+                    raise Problem("This computer isn't on a network a phone can reach.") from None
+                cls.server.key = secrets.token_urlsafe(18)
+                threading.Thread(target=cls.server.serve_forever, daemon=True).start()
+            host, port = cls.server.server_address[:2]
+            link = f"http://{host}:{port}/?key={cls.server.key}"
+            code = segno.make(link, error="m").svg_data_uri(scale=6, border=2, dark="#1d1d1b", light="#ffffff")
+            return {"address": link, "code": code}
+
+    @classmethod
+    def close(cls):
+        with cls.lock:
+            if cls.server:
+                cls.server.shutdown()
+                cls.server.server_close()
+                cls.server = None
+        return {}
+
+
+def local_address():
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+        probe.connect(("192.0.2.1", 9))  # sends nothing: it only asks which network would be used
+        address = probe.getsockname()[0]
+    if address.startswith("127."):
+        raise OSError("no network")
+    return address
+
+
 # ---------------------------------------------------------------- the page and its requests
 
 def read_request(body):
@@ -364,9 +416,11 @@ class Handler(BaseHTTPRequestHandler):
         The Host check stops a hostile site from pointing its own name at this
         computer. The Origin check stops other sites from sending requests here.
         """
-        port = self.server.server_address[1]
+        address, port = self.server.server_address[:2]
         host = self.headers.get("Host", "")
-        if host not in (f"localhost:{port}", f"127.0.0.1:{port}"):
+        if host not in ((f"{address}:{port}",) if self.phone else (f"localhost:{port}", f"127.0.0.1:{port}")):
+            return False
+        if self.phone and not self.has_key():
             return False
         if not self.path.startswith("/api/"):
             return True
@@ -376,6 +430,44 @@ class Handler(BaseHTTPRequestHandler):
         if origin and origin != f"http://{host}":
             return False
         return self.headers.get("Sec-Fetch-Site", "same-origin") in ("same-origin", "none")
+
+    @property
+    def phone(self):
+        """True when the request came in through the phone's door."""
+        return getattr(self.server, "key", None)
+
+    def has_key(self):
+        try:
+            cookie = SimpleCookie(self.headers.get("Cookie", "")).get("holy")
+        except CookieError:
+            return False
+        return bool(cookie) and hmac.compare_digest(cookie.value.encode(), self.phone.encode())
+
+    def let_in(self):
+        """Swap the key in the scanned link for a cookie, so it doesn't stay in the address."""
+        given = parse_qs(urlsplit(self.path).query).get("key", [""])[0]
+        if not self.phone or not hmac.compare_digest(given.encode(), self.phone.encode()):
+            return False
+        self.send_response(303)
+        self.send_header("Location", "/")
+        self.send_header("Set-Cookie", f"holy={self.phone}; HttpOnly; SameSite=Lax; Path=/")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+        return True
+
+    def send_file(self, path):
+        with path.open("rb") as file:
+            self.send_response(200)
+            self.send_header("Content-Type", mimetypes.guess_type(path.name)[0] or "application/octet-stream")
+            self.send_header("Content-Length", str(os.fstat(file.fileno()).st_size))
+            self.send_header("Content-Disposition", f"attachment; filename*=UTF-8''{quote(path.name)}")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+            try:
+                shutil.copyfileobj(file, self.wfile)
+            except (BrokenPipeError, ConnectionResetError):
+                pass
 
     def send(self, status, data, kind="application/json"):
         if not isinstance(data, bytes):
@@ -392,11 +484,21 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
-        if not self.allowed():
-            return self.send(403, {"error": "Not allowed."})
         path = urlsplit(self.path).path
+        if path == "/" and self.let_in():
+            return None
+        if not self.allowed():
+            if self.phone and path == "/":
+                return self.send(403, b"Scan the code on your computer again.", "text/plain")
+            return self.send(403, {"error": "Not allowed."})
         if path == "/api/status":
-            return self.send(200, {"ok": True, "folder": FOLDER.name})
+            return self.send(200, {"ok": True, "folder": FOLDER.name, "phone": bool(self.phone)})
+        file = re.fullmatch(r"/api/jobs/(\w+)/file", path)
+        if file:
+            job = JOBS.get(file[1])
+            if job and job.file and job.file.exists():
+                return self.send_file(job.file)
+            return self.send(404, {"error": "The file has been moved or deleted."})
         if path.startswith("/api/jobs/"):
             job = JOBS.get(path.removeprefix("/api/jobs/"))
             return self.send(200, job.public()) if job else self.send(404, {"error": "No such download."})
@@ -422,6 +524,12 @@ class Handler(BaseHTTPRequestHandler):
             self.send(400, {"error": "Bad request."})
 
     def act(self, path, body):
+        if self.phone and (body.get("signin") or path.startswith("/api/phone") or path.endswith("/show")):
+            raise Problem("Do this on the computer.")
+        if path == "/api/phone":
+            return Phone.open()
+        if path == "/api/phone/off":
+            return Phone.close()
         if path == "/api/look":
             return look(*read_request(body))
         if path == "/api/jobs":

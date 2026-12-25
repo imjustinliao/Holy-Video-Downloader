@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["yt-dlp[default,curl-cffi,deno]", "imageio-ffmpeg"]
+# dependencies = ["yt-dlp[default,curl-cffi,deno]", "imageio-ffmpeg", "segno"]
 # ///
 """Runs without touching any real video site: it makes its own clip and serves it locally.
 
@@ -140,6 +140,49 @@ class Test(unittest.TestCase):
                      {"url": good, "format": "mp4", "signin": "chrome:/tmp"}):
             with self.subTest(body):
                 self.assertEqual(self.call("POST", "/api/jobs", body)[0], 422)
+
+    def test_phone_needs_the_key(self):
+        address = helper.local_address
+        helper.local_address = lambda: "127.0.0.1"
+        helper.PORT = 0 - 1  # PORT + 1 is 0: any free port
+        try:
+            opened = self.call("POST", "/api/phone", {})[1]
+            self.assertTrue(opened["code"].startswith("data:image/svg+xml"))
+            port, key = helper.Phone.server.server_address[1], helper.Phone.server.key
+            home = f"127.0.0.1:{port}"
+
+            def phone(method, path, body=None, cookie=None, origin=f"http://{home}"):
+                connection = http.client.HTTPConnection("127.0.0.1", port, timeout=30)
+                sent = {"Host": home, "Origin": origin, "Content-Type": "application/json"}
+                if cookie:
+                    sent["Cookie"] = f"holy={cookie}"
+                connection.request(method, path, json.dumps(body) if body is not None else None, sent)
+                reply = connection.getresponse()
+                return reply.status, reply.read(), reply.headers
+
+            for cookie in (None, "wrong", key[:-1]):
+                self.assertEqual(phone("GET", "/", cookie=cookie)[0], 403)
+                self.assertEqual(phone("GET", "/api/status", cookie=cookie)[0], 403)
+            self.assertEqual(phone("GET", "/?key=wrong")[0], 403)
+            status, _, headers = phone("GET", f"/?key={key}")
+            self.assertEqual((status, headers["Location"]), (303, "/"))
+            self.assertIn(key, headers["Set-Cookie"])
+            self.assertEqual(phone("GET", "/", cookie=key)[0], 200)
+            self.assertEqual(phone("POST", "/api/phone/off", {}, key, "https://evil.example")[0], 403)
+            for path, body in (("/api/phone/off", {}), ("/api/jobs/abc/show", {}),
+                               ("/api/look", {"url": "https://example.com/a", "signin": "chrome"})):
+                self.assertEqual(phone("POST", path, body, key)[0], 422)
+
+            job = self.save("clip.mp4", "mp3")
+            status, data, headers = phone("GET", f"/api/jobs/{job['id']}/file", cookie=key)
+            self.assertEqual((status, data), (200, (helper.FOLDER / job["file"]).read_bytes()))
+            self.assertIn("attachment", headers["Content-Disposition"])
+            self.assertEqual(phone("GET", f"/api/jobs/{job['id']}/file")[0], 403)
+
+            self.call("POST", "/api/phone/off", {})
+            self.assertIsNone(helper.Phone.server)
+        finally:
+            helper.local_address = address
 
     def test_page_is_served_and_nothing_else(self):
         self.assertIn(b"Holy Video Downloader", self.call("GET", "/")[1])

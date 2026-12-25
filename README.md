@@ -20,7 +20,7 @@ curl -fsSL https://imjustinliao.github.io/Holy-Video-Downloader/start.sh | sh
 irm https://imjustinliao.github.io/Holy-Video-Downloader/start.ps1 | iex
 ```
 
-The player opens in your browser. Files are saved in your Downloads folder. Press Ctrl+C in the window to turn it off, and run the same line to start it again.
+The player opens in your browser. To use it from a phone, press “Use on your phone” on the computer and scan the code; both have to be on the same Wi-Fi. Files are saved in your Downloads folder. Press Ctrl+C in the window to turn it off, and run the same line to start it again.
 
 ## Formats
 
@@ -36,10 +36,21 @@ MP4 and MOV are always made to play everywhere. Above 1080p that usually means c
 The website is only a page. The work is done by a small helper on your own computer: [yt-dlp](https://github.com/yt-dlp/yt-dlp) downloads and [ffmpeg](https://ffmpeg.org) converts. There is no server, so nobody sees your links.
 
 - Only the helper's own page can talk to it. Requests from other websites are refused.
+- Phone use is off until you turn it on. Then a phone needs the key in the code, which changes every time. It's plain HTTP on your own network, so don't turn it on over public Wi-Fi.
 - Some posts are only shown to signed-in people. If you choose a browser when asked, yt-dlp reads that browser's cookies on your computer and sends them only to the site you are downloading from.
 - It doesn't get around copy protection (DRM).
 
 Everything it adds is in `~/.holy-video-downloader`, plus [uv](https://docs.astral.sh/uv/), the tool that runs it. Delete the folder to remove it.
+
+## Make it yours
+
+Fork it, change it, ship your own twist. The licence is MIT: do what you like, just keep the copyright line.
+
+1. Fork this repo.
+2. In your fork: Settings, Pages, set Source to "GitHub Actions". Then open the Actions tab and allow workflows.
+3. Push a change. Your site goes up at `https://your-name.github.io/Holy-Video-Downloader/`, and its start line installs *your* version.
+
+Fixes and ideas are welcome here too: open an issue or a pull request. Small ones are easiest to say yes to.
 
 ## Work on it
 
@@ -53,5 +64,7 @@ Add `?public` to the address to see the page as GitHub Pages shows it.
 ## Please
 
 Only save what you have the right to keep: your own work, work with an open licence, or what the site and your law allow.
+
+Built by [Justin Liao](https://imjustinliao.com), on [X](https://x.com/imjustinliao) and [GitHub](https://github.com/imjustinliao).
 
 MIT licence. The typeface is [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk), under the SIL Open Font License.

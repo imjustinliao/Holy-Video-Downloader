@@ -109,9 +109,15 @@
       </div>
     </section>
 
+    <section class="strip" id="pair" hidden>
+      <img id="code" alt="Code to scan with your phone" width="148" height="148">
+      <p><strong>Scan this with your phone's camera.</strong> The phone has to be on the same Wi-Fi. This computer does the downloading, and the phone keeps the file. Anyone with this code can use the helper until you turn it off.
+        <span id="address"></span></p>
+    </section>
+
     <section class="strip" id="setup" hidden>
       <p><strong id="setup-title">Start the helper.</strong> <span id="setup-text">The downloading happens on your own computer. Run this line in <span class="app">Terminal</span> and the player opens, ready to use.</span></p>
-      <p class="only-phone"><strong>This needs a computer.</strong> The downloading happens on your own Mac, Windows or Linux machine. Open this page there to start.</p>
+      <p class="only-phone"><strong>This needs a computer.</strong> Open this page on your Mac, Windows or Linux machine and start the helper. Then press “Use on your phone” there, scan the code, and this phone can download too.</p>
       <div class="run">
         <div class="tuner" role="radiogroup" aria-label="Computer">
           <div class="scale"><div class="stops">
@@ -132,7 +138,8 @@
 
   <footer>
     <p>Works with most sites that play video. Only save what you have the right to keep.</p>
-    <a href="https://github.com/imjustinliao/Holy-Video-Downloader">GitHub</a>
+    <p>Built by <a href="https://imjustinliao.com" rel="author">Justin Liao</a>, on <a href="https://x.com/imjustinliao" rel="me">X</a> and <a href="https://github.com/imjustinliao" rel="me">GitHub</a>. <a href="https://github.com/imjustinliao/Holy-Video-Downloader">Open source</a>, so make it yours.</p>
+    <button id="phone" type="button" hidden>Use on your phone</button>
   </footer>
 </body>
 </html>

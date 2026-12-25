@@ -138,7 +138,7 @@ code.slot { display: block; line-height: 44px; font-size: 15px; white-space: now
   background: repeating-radial-gradient(circle, transparent 0 2px, rgb(130 130 125 / .32) 2.5px 3px);
 }
 .cap svg { position: relative; width: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; }
-.key:hover .cap::before { opacity: 1; }
+@media (hover: hover) { .key:hover .cap::before { opacity: 1; } }
 .key:active .cap { transform: scale(.94); }
 .key:focus-visible { outline: none; }
 .key:focus-visible .cap { outline: 2px solid var(--ink); outline-offset: 3px; }
@@ -168,12 +168,23 @@ a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; 
 a:hover { text-decoration-color: var(--orange); }
 a:focus-visible, .slot:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 3px; }
 
-footer a { padding: 8px 0; margin: -8px 0; }
+#pair { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 28px; }
+#pair img { display: block; border-radius: 3px; }
+#address { display: block; margin-top: 8px; font-size: 14px; overflow-wrap: anywhere; user-select: all; }
+
+footer a, footer button {
+  padding: 8px 0; margin: -8px 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer;
+  text-decoration: underline 1px; text-underline-offset: 3px;
+}
+footer button:hover { text-decoration-color: var(--orange); }
+footer button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 3px; }
 footer {
-  display: flex; justify-content: space-between; gap: 24px;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 24px; align-items: center;
   width: min(1000px, 100% - 48px); margin: 0 auto; padding: 20px 48px 28px 40px;
   color: #474744; font-size: 14px;
 }
+footer p { grid-column: 1; }
+footer button { grid-area: 1 / 2 / 3 / 3; }
 
 /* Upright: the record on top, the controls under it */
 @media (max-width: 820px) {
@@ -185,8 +196,17 @@ footer {
   .strip { padding: 0 20px; margin-top: 22px; }
   .run { grid-template-columns: minmax(0, 1fr) auto; gap: 16px; }
   .run .tuner { grid-column: 1 / -1; max-width: 240px; }
-  .action { flex-wrap: wrap; gap: 14px 18px; }
-  footer { width: min(520px, 100% - 24px); padding: 14px 20px 22px; }
+  .action { flex-wrap: wrap; justify-content: space-between; gap: 14px 18px; }
+  .reading { order: 1; flex: 1 0 100%; min-height: 41px; }
+  footer { width: min(520px, 100% - 24px); padding: 14px 20px 22px; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  footer button { grid-area: auto; justify-self: start; }
+}
+/* Room for a thumb */
+@media (pointer: coarse) {
+  .tuner { gap: 8px; }
+  .stops span { padding-bottom: 13px; }
+  footer p { line-height: 2; }
+  footer button { padding: 12px 0; margin: 0; }
 }
 /* The helper needs a computer, so a phone says so instead of offering a command */
 @media (max-width: 820px) and (pointer: coarse) {
