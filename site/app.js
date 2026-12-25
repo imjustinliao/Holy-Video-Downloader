@@ -6,24 +6,41 @@ const SIGN = {
   save: "M12 4.5v11M7 11l5 5 5-5M5.5 19.5h13", stop: "M8 8h8v8H8z",
   copy: "M9 9h10v10H9zM15 9V5H5v10h4", done: "M5.5 12.5 10 17l8.5-9.5", clear: "M7 7l10 10M17 7 7 17",
   send: "M12 15V4M7.5 8 12 3.5 16.5 8M6 12v8h12v-8",
+  video: "M4 5.5h16v13H4zM10.3 9.2v5.6l4.7-2.8z", audio: "M9 17.5V6l10-2v11.5M9 17.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M19 15.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0",
+  gif: "M5 11.5a7 7 0 0 1 12-4.4l2 2M19 4.6v4.5h-4.5M19 12.5a7 7 0 0 1-12 4.4l-2-2M5 19.4v-4.5h4.5", image: "M4 5h16v14H4zM4 16l5-5 4.5 4.5L16 13l4 4M15.6 9h.01",
+  zip: "M5 4h14v16H5zM12 4v2.4M12 8.4v2.2M10.4 13h3.2v3.6h-3.2z", unzip: "M4 10h16v10H4zM4 10l3-5h10l3 5M12 17.5V13M9.6 15l2.4-2.4 2.4 2.4",
+  options: "M4 8h7M17 8h3M4 16h3M13 16h7M16.4 8a2.4 2.4 0 1 1-4.8 0 2.4 2.4 0 0 1 4.8 0M12.4 16a2.4 2.4 0 1 1-4.8 0 2.4 2.4 0 0 1 4.8 0",
+  file: "M6 3.5h8l4 4v13H6zM14 3.5v4h4M12 11v6M9 14h6", phone: "M7.5 3h9v18h-9zM11 18h2", folder: "M4 7.5V18h16V8.5h-8.5L9.5 6H4z",
+  link: "M10.5 14a4 4 0 0 0 5.7 0l2.6-2.6a4 4 0 0 0-5.7-5.7l-1 1M13.5 10a4 4 0 0 0-5.7 0l-2.6 2.6a4 4 0 0 0 5.7 5.7l1-1", play: "M8 5.5v13l10.5-6.5z",
+  back: "M10 6l-6 6 6 6M4 12h16", about: "M12 11v6M12 7.4h.01M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0", off: "M12 4v8M7.5 7a7 7 0 1 0 9 0",
 };
 const KINDS = {
-  video: { mp4: "MP4", mov: "MOV", mkv: "MKV", webm: "WebM", avi: "AVI", gif: "GIF" },
+  video: { mp4: "MP4", mov: "MOV", mkv: "MKV", webm: "WebM", avi: "AVI" },
   audio: { mp3: "MP3", m4a: "M4A", wav: "WAV", flac: "FLAC", ogg: "OGG", opus: "Opus" },
+  gif: { gif: "GIF" },
   image: { jpg: "JPG", png: "PNG", webp: "WebP", avif: "AVIF", ico: "ICO", pdf: "PDF" },
+  zip: { pack: "Zip" }, unzip: { unpack: "Unzip" },
 };
-const ZIP = { pack: "Zip", unpack: "Unzip" };
+const NAMES = { video: "Video", audio: "Sound", gif: "GIF", image: "Picture", zip: "Zip", unzip: "Unzip" };
 const EVERY = Object.assign({}, ...Object.values(KINDS));
+// Every kind has its first of its kind. One press brings it in, so you can see how this works.
+const CLASSICS = {
+  video: { picture: "elephant.webp", text: "First YouTube video, 2005", url: "https://www.youtube.com/watch?v=jNQXAC9IVRw" },
+  audio: { picture: "machine.webp", text: "First recorded song, 1860", url: "https://commons.wikimedia.org/wiki/File:Au_Clair_de_la_Lune_(1860).ogg" },
+  gif: { picture: "film.webp", text: "Oldest film, 1888", url: "https://commons.wikimedia.org/wiki/File:Roundhay_Garden_Scene_(1888).webm" },
+  image: { picture: "photo.webp", text: "Oldest photo, 1827", file: "oldest-photo.jpg" },
+};
 // A link has a best version. Your own file can stay as it is, shrink or grow. Lists, because the order matters.
 const SOUND = ["best", [["128", "128k"], ["192", "192k"], ["320", "320k"], ["best", "Best"]]];
-const PICTURE = ["same", [["same", "Same size"], ["25", "25%"], ["50", "50%"], ["200", "2×"], ["400", "4×"]]];
+const PICTURE = ["same", [["same", "Same"], ["25", "25%"], ["50", "50%"], ["200", "2×"], ["400", "4×"]]];
+const OWN = ["same", [["same", "Same"], ["480", "480p"], ["720", "720p"], ["1080", "1080p"], ["2160", "4K"]]];
 const QUALITY = {
   link: { video: ["1080", [["480", "480p"], ["720", "720p"], ["1080", "1080p"], ["best", "Best"]]], audio: SOUND, image: PICTURE },
-  file: { video: ["same", [["same", "Same size"], ["480", "480p"], ["720", "720p"], ["1080", "1080p"], ["2160", "4K"]]], audio: SOUND, image: PICTURE },
+  file: { video: OWN, gif: OWN, audio: SOUND, image: PICTURE },
 };
 const NO_QUALITY = ["wav", "flac", "ico", "pack", "unpack"];
 const NO_LIMIT = ["gif", "wav", "flac", "png", "ico", "pdf", "pack", "unpack"];
-const LIMIT = [["", "Any size"], ["10", "10 MB"], ["25", "25 MB"], ["100", "100 MB"]];
+const LIMIT = [["", "Off"], ["10", "10 MB"], ["25", "25 MB"], ["100", "100 MB"]];
 const BROWSERS = [["chrome", "Chrome"], ["safari", "Safari"], ["firefox", "Firefox"], ["edge", "Edge"], ["brave", "Brave"]];
 
 // Each angel's size, where its halo sits, and the part of the ring that shows above the shoulders.
@@ -33,11 +50,11 @@ const ANGELS = {
   drum: { size: [1189, 1443], halo: [509, 410, 295], arc: [22, 45] },
   tambourine: { size: [1169, 1425], halo: [330, 268, 235], arc: [20, 43] },
 };
-const PLAYS = { video: "viola", audio: "lute", image: "tambourine" };
+const PLAYS = { video: "viola", audio: "lute", gif: "tambourine", image: "drum", zip: "drum", unzip: "drum" };
 // What lies under each panel, who sits on it, and what the slab says there.
 const PANELS = {
-  more: { sheet: "wine", angel: "drum", line: "Done" }, signin: { sheet: "wine", angel: "lute" }, start: { sheet: "wine", angel: "lute" },
-  about: { sheet: "white", angel: "drum", line: "Back" }, pair: { sheet: "white", angel: "tambourine", line: "Done" },
+  more: { sheet: "wine", angel: "drum" }, signin: { sheet: "wine", angel: "lute" }, start: { sheet: "wine", angel: "lute" },
+  about: { sheet: "white", angel: "drum", line: "Free and open source" }, pair: { sheet: "white", angel: "tambourine" },
 };
 
 const $ = (id) => document.getElementById(id);
@@ -49,10 +66,12 @@ const local = /^(localhost|\d+\.\d+\.\d+\.\d+)$/.test(location.hostname) && !loc
 const kindOf = (format) => Object.keys(KINDS).find((kind) => format in KINDS[kind]);
 
 const formats = { link: "mp4" };  // the last choice for a link and for files, so neither changes the other
+const typed = { video: "mp4", audio: "mp3", gif: "gif", image: "jpg", zip: "pack", unzip: "unpack" };  // the last file type of each kind
 const picked = {};                // the last quality for each kind of thing
 let files = [];                   // your own files, once the helper has them
 let format = "mp4", limit = "", signin = "";
 let job = null, phone = false;
+let halt = false;                 // Stop was pressed, perhaps before the helper had begun
 let eager = false;                // the button was pressed before the link had been read
 let turn = 0;                     // only the newest link or file may write to the page
 
@@ -124,7 +143,8 @@ function open(name) {
   if (!plan) home = name;
   for (const sheet of document.querySelectorAll(".sheet")) sheet.classList.toggle("up", sheet.classList.contains(plan?.sheet));
   sit($("over"), plan?.angel, plan && !before ? 380 : 0);
-  $("formats").hidden = !!plan;
+  $("kinds").hidden = !!plan;
+  classic();
   slab();
   tell();
   requestAnimationFrame(placeAll);
@@ -133,37 +153,42 @@ const back = () => open(home);
 
 // The slab and the disc are always there. This is what they are for just now.
 function slab() {
-  const line = now === "start" ? (carried ? location.href.split(/[?#]/)[0] : COMMAND[system]) : PANELS[now]?.line, state = stage.dataset.state;
-  const words = line || $("link").value, was = $("line").hidden ? "" : $("line").textContent;
+  const line = now === "start" ? (carried ? location.href.split(/[?#]/)[0] : COMMAND[system]) : now === "more" ? summary() : now === "pair" ? $("address").textContent : PANELS[now]?.line, state = stage.dataset.state;
+  const was = $("line").hidden ? "" : $("line").textContent;
   $("link").hidden = !!line;
   $("line").hidden = !line;
   $("line").textContent = line || "";
   if ((line || "") !== was) move(line ? $("line") : $("link"), [{ opacity: 0, transform: "translateX(-14px)" }, { opacity: 1, transform: "none" }], 360, 0);
-  const [sign, label] = now === "start" ? (carried ? ["send", "Send this page"] : ["copy", "Copy"])
-    : now === "signin" ? ["clear", "Clear"] : now === "about" ? ["clear", "Back"] : PANELS[now] ? ["done", "Done"]
-    : state === "working" ? ["stop", "Stop"] : ["save", "Save"];
-  face(sign, label, words);
+  $("slab-sign").setAttribute("d", SIGN[now === "start" ? (carried ? "link" : "copy") : now === "more" ? kindOf(format) : now === "about" ? "about" : now === "pair" ? "link" : files.length || $("link").readOnly ? "file" : "link"]);
+  const [sign, label] = now === "start" ? (carried ? ["send", "Send"] : ["copy", "Copy"])
+    : now === "signin" ? ["clear", "Clear"] : now === "about" ? ["back", "Back"] : PANELS[now] ? ["done", "Done"]
+    : state === "working" ? ["stop", "Stop"] : ["save", keep ? "Keep" : "Save"];
+  face(sign, label);
 }
 function face(sign, label) {
   if ($("sign").getAttribute("d") !== SIGN[sign]) move($("sign").parentElement, [{ transform: "scale(.4) rotate(-40deg)", opacity: 0 }, { transform: "none", opacity: 1 }], 260, 0);
   $("sign").setAttribute("d", SIGN[sign]);
   $("go").setAttribute("aria-label", label);
+  $("verb").textContent = label;
 }
 
-/* ---------- words: one of a few, and the chosen one wears the halo ---------- */
+/* ---------- strips of tickets: one of a few, and the chosen one is lifted and wears the halo ---------- */
 
 const RING = '<svg class="ring" viewBox="0 0 38 15" aria-hidden="true"><ellipse cx="19" cy="7.5" rx="16" ry="5" transform="rotate(-7 19 7.5)"/></svg>';
 
 function words(box, options, value, pick) {
   const same = [...box.querySelectorAll("input")].map((i) => i.value).join() === options.map(([key]) => key).join();
   if (!same) {
-    box.replaceChildren(...options.map(([key, text]) => {
-      const label = document.createElement("label"), input = document.createElement("input");
-      Object.assign(input, { type: "radio", name: box.id, value: key });
-      label.append(input, text);
+    box.replaceChildren(...options.map(([key, text, sign]) => {
+      const label = document.createElement("label"), input = document.createElement("input"), word = document.createElement("span");
+      Object.assign(input, { type: "radio", name: box.id || box.parentElement.id, value: key });
+      word.textContent = text;
+      label.append(input, word);
+      if (sign) word.insertAdjacentHTML("beforebegin", `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${SIGN[sign]}"/></svg>`);
       return label;
     }));
     box.insertAdjacentHTML("beforeend", RING);
+    delete box.querySelector(".ring").at;
   }
   for (const input of box.querySelectorAll("input")) {
     input.checked = input.value === value;
@@ -177,67 +202,92 @@ function place(box) {
   if (!ring) return;
   ring.style.visibility = label?.offsetWidth ? "" : "hidden";
   if (!label?.offsetWidth) return;
-  const x = label.offsetLeft + label.offsetWidth / 2 - (box.classList.contains("rows") ? (label.offsetWidth - wide(label)) / 2 : 0), y = label.offsetTop;
+  const x = label.offsetLeft + label.offsetWidth / 2, y = label.offsetTop;
   const [a, b] = ring.at || [x, y];
   ring.at = [x, y];
   ring.style.transform = `translate(${x}px, ${y}px)`;
   // It hops from word to word.
   if (a !== x || b !== y) move(ring, [{ transform: `translate(${a}px, ${b}px)` }, { transform: `translate(${(a + x) / 2}px, ${Math.min(b, y) - 16}px) rotate(${x > a ? 14 : -14}deg)`, offset: .5 }, { transform: `translate(${x}px, ${y}px)` }], 380, 0);
 }
-function wide(label) {
-  const text = document.createRange();
-  text.selectNodeContents(label.lastChild);
-  return text.getBoundingClientRect().width;
-}
-const placeAll = () => document.querySelectorAll(".words").forEach(place);
+const placeAll = () => document.querySelectorAll(".strip").forEach(place);
 
 /* ---------- what can be chosen now ---------- */
 
 function choose(next) {
   format = next;
-  if (stage.dataset.state === "done") state("ready");
+  typed[kindOf(format)] = format;
+  if (stage.dataset.state === "done") { keep = null; state("ready"); }
   offer();
   tell();
 }
 
-// Only what makes sense for what you brought. Three on the first screen, the rest under More.
+// Only what makes sense for what you brought: the kinds on the first screen, and the settings of one kind under its options.
 function offer() {
   const own = files.length > 0;
   const rows = own ? files.map((f) => f.offers).reduce((kept, next) => kept.filter((row) => next.includes(row))) : ["video", "audio", "image"];
-  const kinds = rows.filter((row) => row in KINDS), unzip = rows.includes("unzip") && !phone;
-  if (!(kinds.includes(kindOf(format)) || (own && (format === "pack" || (format === "unpack" && unzip))))) {
-    format = unzip ? "unpack" : kinds.length ? Object.keys(KINDS[kinds[0]])[0] : "pack";
-  }
-  const few = own ? (kinds.length ? Object.keys(KINDS[kinds[0]]).slice(0, 3) : []) : ["mp4", "mp3", "gif"];
-  if (kindOf(format) && !few.includes(format)) few[2] = format;
-  if (own) few.push(...(unzip ? ["unpack"] : []), "pack");
-  words($("formats"), few.map((f) => [f, EVERY[f] || ZIP[f]]), format, choose);
-  $("formats").querySelector("button")?.remove();
-  if (kinds.length) {
-    const more = Object.assign(document.createElement("button"), { type: "button", className: "text", textContent: "More" });
-    more.addEventListener("click", () => open("more"));
-    $("formats").append(more);
-  }
-
+  const kinds = ["video", "audio", "gif", "image", "unzip", "zip"].filter((k) => k === "gif" ? rows.includes("video") : k === "unzip" ? rows.includes(k) && !phone : rows.includes(k));
+  if (!kinds.includes(kindOf(format))) format = typed[kinds[0]];
   const kind = kindOf(format), source = own ? "file" : "link";
-  words($("all"), kinds.flatMap((k) => Object.entries(KINDS[k])), format, choose);
-  $("quality").hidden = NO_QUALITY.includes(format) || (format === "gif" && !own);
+  words($("kinds"), kinds.map((k) => [k, NAMES[k], k]), kind, (k) => choose(typed[k]));
+
+  const strip = (id) => $(id).querySelector(".strip"), types = Object.entries(KINDS[kind]);
+  $("kind-name").textContent = `${NAMES[kind]} options`;
+  $("types").hidden = types.length < 2;
+  words(strip("types"), types, format, choose);
+  $("quality").hidden = NO_QUALITY.includes(format) || !QUALITY[source][kind];
   if (!$("quality").hidden) {
     const [usual, steps] = QUALITY[source][kind];
-    words($("quality"), steps, picked[source + kind] || usual, (q) => { picked[source + kind] = q; });
+    $("quality-name").textContent = steps[0][0] === "same" ? "Size" : "Quality";
+    words(strip("quality"), steps, picked[source + kind] || usual, (q) => { picked[source + kind] = q; tell(); });
   }
   $("limit").hidden = NO_LIMIT.includes(format);
-  if (!$("limit").hidden) words($("limit"), LIMIT, limit, (n) => { limit = n; });
-  $("cut").hidden = !["video", "audio"].includes(kind);
-  sit($("under"), PLAYS[kind] || "drum");
+  words(strip("limit"), LIMIT, limit, (n) => { limit = n; tell(); });
+  $("cut").hidden = !["video", "audio", "gif"].includes(kind);
+  sit($("under"), PLAYS[kind]);
+  classic();
   requestAnimationFrame(placeAll);
+}
+
+// The classic of this kind lies on the angel until there is something of your own.
+let shown = "";
+function classic() {
+  const card = $("classic"), kind = now === "intro" && stage.dataset.state === "idle" && CLASSICS[kindOf(format)] ? kindOf(format) : "";
+  if (kind === shown) return;
+  const lay = () => {
+    if (!shown) return;
+    const { picture, text } = CLASSICS[shown];
+    card.querySelector("img").src = `classic/${shown === "gif" && still.matches ? "film-still.webp" : picture}`;
+    card.querySelector("span").textContent = text;
+    card.inert = false;
+    card.classList.add("on");
+    move(card, [{ transform: "translate(-30%, 120%) rotate(-24deg)", opacity: 0 }, { transform: "translate(1%, -3%) rotate(1deg)", opacity: 1, offset: .65 }, {}], 520, 8, { delay: 420, fill: "backwards" });
+  };
+  const was = shown;
+  shown = kind;
+  card.inert = true;
+  const away = was ? move(card, [{}, { transform: "translate(-20%, 140%) rotate(-20deg)", opacity: 0 }], 260, 5) : null;
+  const next = () => { card.classList.remove("on"); lay(); };
+  if (away) away.onfinish = next; else next();
+}
+
+async function bring() {
+  const { url, file } = CLASSICS[kindOf(format)];
+  document.body.classList.add("fresh");  // Save calls for the next press
+  if (file) {
+    if (!local) return begin();
+    const reply = await fetch(`classic/${file}`);
+    return take([new File([await reply.blob()], file, { type: "image/jpeg" })]);
+  }
+  $("link").value = url;
+  if (local) look(); else say("Now press Save.", "Clear", letGo);
 }
 
 /* ---------- states: idle, reading, ready, working, done ---------- */
 
 function state(name) {
   stage.dataset.state = name;
-  $("formats").inert = name === "working";
+  $("kinds").inert = name === "working";
+  classic();
   if (name !== "working") halo(100);
   slab();
 }
@@ -249,6 +299,19 @@ function halo(share) {
   ring.style.strokeDashoffset = stage.dataset.state === "reading" ? "" : share >= 100 ? 0 : 100 - from - share / 100 * length;
 }
 
+// A slip is an icon and a word.
+function slip(button, sign, word) {
+  button.innerHTML = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${SIGN[sign]}"/></svg>`;
+  button.append(word);
+}
+const SLIPS = { Files: "file", Clear: "clear", Show: "folder", Back: "back", "Open it": "play", "Turn off": "off", "Try again": "gif" };
+
+// What you will get, in a few words: "MP4, 1080p".
+function summary() {
+  return [EVERY[format], $("quality").hidden ? "" : $("quality").querySelector("input:checked")?.nextSibling.textContent,
+    $("limit").hidden || !limit ? "" : `${limit} MB`, $("cut").hidden || !($("from").value || $("to").value) ? "" : "cut"].filter((w) => w && w !== "Same").join(", ");
+}
+
 let act = null, said = [];
 function say(...what) {
   said = what;
@@ -257,18 +320,22 @@ function say(...what) {
 // The line under the slab: the news on the first screen, or the one other thing to do on the others.
 function tell() {
   let [text = "", word, go] = said;
-  if (now === "start") [text, word, go] = carried ? ["", "Back", back] : [copied ? "Copied. Now paste it there." : "", "I've started it already", () => location.assign($("start").dataset.open)];
-  if (now === "pair") [text, word, go] = ["", "Turn it off", () => { ask("/api/phone/off", {}).catch(fail); back(); }];
+  if (now === "start") [text, word, go] = carried ? ["", "Back", back] : [copied ? "Copied. Now paste it there." : "Started it already?", "Open it", () => location.assign($("start").dataset.open)];
+  if (now === "pair") [text, word, go] = ["", "Turn off", () => { ask("/api/phone/off", {}).catch(fail); back(); }];
   if (["more", "about", "signin"].includes(now)) [text, word, go] = [];
   $("note").textContent = text || "";
   $("act").hidden = !word;
-  $("act").textContent = word || "";
+  if (word) slip($("act"), SLIPS[word], word);
   act = go;
+  const kind = kindOf(format), state = stage.dataset.state;
+  $("options").hidden = !!PANELS[now] || !["idle", "ready", "done"].includes(state) || kind === "zip" || kind === "unzip";
+  slip($("options"), "options", summary());
+  if (now === "more") $("line").textContent = summary();
   $("phone").hidden = !(now === "intro" && stage.dataset.state === "idle" && local && !phone);
-  $("info").textContent = PANELS[now] ? "Back" : "About";
+  slip($("info"), PANELS[now] ? "back" : "about", PANELS[now] ? "Back" : "About");
 }
 
-const ready = () => say("", "Or choose your files", pickFiles);
+const ready = () => say("", "Files", pickFiles);
 const forget = (list) => { if (list.length) ask("/api/files/forget", { ids: list.map((f) => f.id) }).catch(() => {}); };
 
 function letGo() {
@@ -278,6 +345,7 @@ function letGo() {
   files = [];
   signin = "";
   keep = null;
+  shown = "";
   $("link").value = $("from").value = $("to").value = limit = "";
   $("link").readOnly = false;
   state("idle");
@@ -349,7 +417,7 @@ async function look() {
   if (!isLink(link()) || !local) return;
   eager = false;
   state("reading");
-  say("Reading the link");
+  say("Reading");
   try {
     const it = await ask("/api/look", { url: link(), signin: signin || undefined });
     if (mine !== turn) return;
@@ -411,7 +479,7 @@ async function press() {
   if (now === "start") return hand();
   if (now === "signin") return letGo();
   if (PANELS[now]) return back();
-  if (stage.dataset.state === "working") { if (job) ask(`/api/jobs/${job}/stop`, {}).catch(() => {}); return; }
+  if (stage.dataset.state === "working") { halt = true; say("Stopping"); if (job) ask(`/api/jobs/${job}/stop`, {}).catch(() => {}); return; }
   if (!local) return begin();
   if (keep) { const go = keep; keep = null; return go(); }
   const old = stage.dataset.state === "done" ? link() : null;
@@ -425,14 +493,14 @@ async function press() {
       eager = true;
       return;
     }
-    say(text && text === old ? "That one is saved. Copy another link." : "Copy a video link first, then press gold.", "Or choose your files", pickFiles);
+    say(text && text === old ? "That one is saved. Copy another." : "Copy a link first.", "Files", pickFiles);
     return $("link").focus();
   }
   if (!files.length && !isLink(link())) {
-    say("That isn't a link. It should start with https://", "Clear", letGo);
+    say("That isn't a link.", "Clear", letGo);
     return $("link").focus();
   }
-  if (stage.dataset.state === "reading") { if (!$("link").readOnly) { eager = true; say("Reading the link, then saving"); } return; }
+  if (stage.dataset.state === "reading") { if (!$("link").readOnly) { eager = true; say("Reading, then saving"); } return; }
   if (now !== "found") { look(); eager = true; return; }
   save();
 }
@@ -453,6 +521,7 @@ async function save() {
   const own = files.length > 0, visible = (id) => !$(id).hidden;
   $("link").blur();
   state("working");
+  halt = false;
   halo(0);
   say("Starting");
   try {
@@ -465,10 +534,11 @@ async function save() {
       end: visible("cut") ? $("to").value : undefined,
     });
     job = job_.id;
+    if (halt) await ask(`/api/jobs/${job}/stop`, {});
     while (job_.state === "downloading" || job_.state === "converting") {
       // A link is saved first and converted after, and the halo should never go back.
       halo(own ? job_.percent : job_.state === "converting" ? 85 + job_.percent * .15 : job_.percent * .85);
-      say(`${job_.state === "converting" ? "Converting" : "Saving"}, ${job_.percent}%`);
+      if (!halt) say(`${job_.state === "converting" ? "Converting" : "Saving"}, ${job_.percent}%`);
       await new Promise((r) => setTimeout(r, 300));
       job_ = await ask(`/api/jobs/${job}`);
     }
@@ -479,8 +549,9 @@ async function save() {
       $("name").textContent = $("name").title = job_.file;
       const note = job_.note ? `${job_.note} ` : "";
       if (phone) {
-        keep = () => { location.assign(`/api/jobs/${last}/file`); say("Copy another link when you're ready.", "Clear", letGo); };
-        say(`${note}Press gold to keep it on this phone.`, "Clear", letGo);
+        keep = () => { location.assign(`/api/jobs/${last}/file`); slab(); say("Kept on this phone.", "Clear", letGo); };
+        slab();
+        say(`${note}Ready.`, "Clear", letGo);
       } else say(`${note}Saved in ${job_.folder}.`, "Show", () => ask(`/api/jobs/${last}/show`, {}).catch((e) => say(e.message)));
     } else {
       state("ready");
@@ -501,8 +572,10 @@ $("link").addEventListener("input", () => {
 $("link").addEventListener("focus", (e) => e.target.select());
 $("form").addEventListener("submit", (e) => { e.preventDefault(); clearTimeout(wait); press(); });
 $("act").addEventListener("click", () => act?.());
+$("classic").addEventListener("click", bring);
 $("info").addEventListener("click", () => { if (PANELS[now]) back(); else open("about"); });
 $("files").addEventListener("change", ({ target }) => { take([...target.files]); target.value = ""; });
+for (const id of ["from", "to"]) $(id).addEventListener("input", tell);
 for (const id of ["from", "to"]) $(id).addEventListener("keydown", (e) => { if (e.key === "Enter") back(); });
 for (const a of document.querySelectorAll("[data-angel]")) for (const on of ["pointerenter", "focus"]) a.addEventListener(on, () => { if (now === "about") sit($("over"), a.dataset.angel); });
 addEventListener("keydown", (e) => { if (e.key === "Escape" && PANELS[now]) back(); });
@@ -526,6 +599,7 @@ addEventListener("paste", (e) => {
   else if (e.target.tagName !== "INPUT" && isLink(text) && !PANELS[now] && stage.dataset.state !== "working") { letGo(); $("link").value = text; look(); }
 });
 addEventListener("resize", placeAll);
+$("options").addEventListener("click", () => open("more"));
 
 // The piece leans a little towards the hand, as loose paper would.
 if (matchMedia("(hover: hover)").matches && !still.matches) {
@@ -544,7 +618,8 @@ if (matchMedia("(hover: hover)").matches && !still.matches) {
 let system = /Win/.test(navigator.userAgent) ? "windows" : "unix";
 const carried = !local && matchMedia("(max-width: 860px) and (pointer: coarse)").matches;  // a visitor on a phone
 const command = (which) => { system = which; $("app").textContent = which === "windows" ? "PowerShell" : "Terminal"; if (now === "start") slab(); };
-words($("system"), [["unix", "Mac or Linux"], ["windows", "Windows"]], system, command);
+slip($("phone"), "phone", "Phone");
+words($("system"), [["unix", "Mac, Linux"], ["windows", "Windows"]], system, command);
 command(system);
 
 const handed = new URLSearchParams(location.hash.slice(1));
@@ -558,6 +633,6 @@ if (local) {
 }
 move(sitting($("under")), [{ transform: "translate(118%, 18%) rotate(22deg)" }, { transform: "translate(-2.5%, -1%) rotate(-3.4deg)", offset: .62 }, { transform: "translate(.8%, 0) rotate(1.4deg)", offset: .82 }, { transform: "none" }], 820, 12, { fill: "backwards" });
 // Have the other angels ready before they are called.
-addEventListener("load", () => setTimeout(() => { for (const name of Object.keys(ANGELS)) { piece($("under"), name); if (name !== "viola") piece($("over"), name); } }, 1200));
+addEventListener("load", () => setTimeout(() => { for (const name of Object.keys(ANGELS)) { piece($("under"), name); if (name !== "viola") piece($("over"), name); } for (const c of Object.values(CLASSICS)) new Image().src = `classic/${c.picture}`; }, 1200));
 document.body.classList.add("arrive", "fresh");
 document.fonts.ready.then(placeAll);

@@ -26,7 +26,7 @@ curl -fsSL https://imjustinliao.github.io/Holy-Video-Downloader/start.sh | sh
 irm https://imjustinliao.github.io/Holy-Video-Downloader/start.ps1 | iex
 ```
 
-It opens in your browser. Copy a link anywhere, press the gold button, and the video is saved. (Some browsers ask before they let the page read what you copied.) To use it from a phone, press “Use on your phone” on the computer and scan the code; both have to be on the same Wi-Fi. Files are saved in your Downloads folder. Press Ctrl+C in the window to turn it off, and run the same line to start it again.
+It opens in your browser. Copy a link anywhere, press **Save**, and the video is saved. New here? Press the small print on the angel to try it with the first YouTube video. (Some browsers ask before they let the page read what you copied.) To use it from a phone, press “Use on your phone” on the computer and scan the code; both have to be on the same Wi-Fi. Files are saved in your Downloads folder. Press Ctrl+C in the window to turn it off, and run the same line to start it again.
 
 ## Formats
 
@@ -83,4 +83,6 @@ The code is under the MIT licence. These parts have their own:
 
 - **The angels** (`site/art`, and `site/card.png`) are by Melozzo da Forlì, about 1480. They are cut from a [photograph by Alvesgaspar](https://commons.wikimedia.org/wiki/File:Angels_Melozzo_(Pinacoteca_Vaticano)_1.jpg), so they stay under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 - **The paper** (`site/paper`) is made from a [blue sheet of the 1600s](https://clevelandart.org/art/2019.3) at the Cleveland Museum of Art, released under CC0.
+- **The classics** (`site/classic`) are in the public domain, from Wikimedia Commons: [Hanno the elephant](https://commons.wikimedia.org/wiki/File:Raffaello_Sanzio_(school_of)_-_The_Elephant_Hanno_-_Google_Art_Project.jpg) by Raphael's workshop, [Scott's phonautograph](https://commons.wikimedia.org/wiki/File:Phonautograph_-_Scott_1859.jpg), [Roundhay Garden Scene](https://commons.wikimedia.org/wiki/File:Roundhay_Garden_Scene_(1888).webm) and [the view from Niépce's window](https://commons.wikimedia.org/wiki/File:View_from_the_Window_at_Le_Gras,_Joseph_Nic%C3%A9phore_Ni%C3%A9pce.jpg).
+- **The site logos** (`site/sites.svg`) come from [Simple Icons](https://simpleicons.org), CC0. The marks belong to their owners, who have nothing to do with this project.
 - **The typeface** is [Jost](https://github.com/indestructible-type/Jost), under the SIL Open Font License.

@@ -26,6 +26,7 @@
       <img class="front" src="art/viola-front.webp" width="1112" height="760" alt="">
     </div>
   </div>
+  <button class="classic" id="classic" type="button"><img alt="" width="440" height="330"><span></span></button>
   <div class="sheet wine"></div>
   <div class="sheet white"></div>
   <div class="seat" id="over" aria-hidden="true"></div>
@@ -34,7 +35,7 @@
     <div class="panels">
       <section class="panel on" id="intro">
         <h1>Holy <br><span class="v">Video</span> <br>Downloader</h1>
-        <p class="lead">Copy a link from YouTube, Instagram, TikTok or X. Press gold.</p>
+        <p class="sites" role="img" aria-label="Works with YouTube, Instagram, TikTok, X, Reddit and more"><svg aria-hidden="true"><use href="sites.svg#youtube"/></svg><svg aria-hidden="true"><use href="sites.svg#instagram"/></svg><svg aria-hidden="true"><use href="sites.svg#tiktok"/></svg><svg aria-hidden="true"><use href="sites.svg#x"/></svg><svg aria-hidden="true"><use href="sites.svg#reddit"/></svg><span>and more</span></p>
       </section>
 
       <section class="panel" id="found" inert>
@@ -43,59 +44,57 @@
       </section>
 
       <section class="panel" id="more" inert>
-        <h2>Any way you like</h2>
-        <div class="words rows" id="all" role="radiogroup" aria-label="Format"></div>
-        <div class="words small" id="quality" role="radiogroup" aria-label="Quality"></div>
-        <div class="words small" id="limit" role="radiogroup" aria-label="Fit in"></div>
-        <div class="cut" id="cut">
-          <label>Cut from <input id="from" placeholder="0:00" autocomplete="off"></label>
-          <label>to <input id="to" placeholder="the end" autocomplete="off"></label>
-        </div>
+        <h2 id="kind-name"></h2>
+        <div class="row" id="types"><b><svg class="icon" aria-hidden="true"><path d="M6 3.5h8l4 4v13H6zM14 3.5v4h4"/></svg>File type</b><div class="strip" role="radiogroup" aria-label="File type"></div></div>
+        <div class="row" id="quality"><b><svg class="icon" aria-hidden="true"><path d="M12 4l2.4 5.2 5.6.6-4.2 3.8 1.2 5.6-5-2.9-5 2.9 1.2-5.6L4 9.8l5.6-.6z"/></svg><span id="quality-name"></span></b><div class="strip" role="radiogroup" aria-label="Quality"></div></div>
+        <div class="row" id="limit"><b><svg class="icon" aria-hidden="true"><path d="M10 4v6H4M14 20v-6h6M10 10 4 4M14 14l6 6"/></svg>Shrink</b><div class="strip" role="radiogroup" aria-label="Shrink to fit"></div></div>
+        <div class="row" id="cut"><b><svg class="icon" aria-hidden="true"><path d="M8 8.5 20 18M8 15.5 20 6M8.3 7a2.3 2.3 0 1 1-4.6 0 2.3 2.3 0 0 1 4.6 0M8.3 17a2.3 2.3 0 1 1-4.6 0 2.3 2.3 0 0 1 4.6 0"/></svg>Cut</b><div class="cutter"><input id="from" placeholder="0:00" autocomplete="off" aria-label="Start at"><i></i><input id="to" placeholder="end" autocomplete="off" aria-label="End at"></div></div>
       </section>
 
       <section class="panel" id="signin" inert>
         <h2 id="signin-title"></h2>
-        <p class="lead">Which browser are you signed in with? It stays on this computer.</p>
-        <div class="words" id="browsers" role="radiogroup" aria-label="Browser"></div>
+        <p class="lead">Where are you signed in?</p>
+        <div class="strip" id="browsers" role="radiogroup" aria-label="Browser"></div>
       </section>
 
       <section class="panel" id="start" inert>
         <h2>Start it on your computer</h2>
-        <p class="lead desk">Press gold to copy this line, then paste it in <span id="app">Terminal</span>. The downloader opens by itself.</p>
-        <p class="lead hand-held">It needs a Mac, Windows or Linux computer. Press gold to send yourself this page.</p>
-        <div class="words desk" id="system" role="radiogroup" aria-label="Your computer"></div>
+        <p class="lead desk">Copy this line. Paste it in <span id="app">Terminal</span>.</p>
+        <p class="lead hand-held">It needs a Mac, Windows or Linux computer. Send yourself this page.</p>
+        <div class="strip desk" id="system" role="radiogroup" aria-label="Your computer"></div>
       </section>
 
       <section class="panel" id="pair" inert>
         <h2>Scan it with your phone</h2>
         <img id="code" alt="Code to scan with your phone" width="196" height="196">
-        <p>Use the same Wi-Fi. This computer does the work, and your phone keeps the file.</p>
-        <p class="address" id="address"></p>
+        <p class="lead">Same Wi-Fi. Your phone keeps the file.</p>
+        <p id="address" hidden></p>
       </section>
 
       <section class="panel" id="about" inert>
         <h2>Made by Justin Liao</h2>
-        <nav class="words links" aria-label="Links">
+        <nav class="links" aria-label="Links">
           <a data-angel="lute" href="https://imjustinliao.com">Website</a>
           <a data-angel="tambourine" href="https://x.com/imjustinliao">X</a>
           <a data-angel="viola" href="https://github.com/imjustinliao">GitHub</a>
           <a data-angel="drum" href="https://github.com/imjustinliao/Holy-Video-Downloader">Source</a>
         </nav>
-        <p>Free and open source. It runs on your own computer, so nobody else sees your links. Only save what you have the right to keep.</p>
-        <p class="credit">Angels by Melozzo da Forlì, about 1480, <a href="https://commons.wikimedia.org/wiki/File:Angels_Melozzo_(Pinacoteca_Vaticano)_1.jpg">photographed by Alvesgaspar</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, cut out. The paper is a <a href="https://clevelandart.org/art/2019.3">blue sheet from the 1600s</a>, Cleveland Museum of Art, dyed again.</p>
+        <p>It runs on your own computer, so nobody else sees your links. Only save what you have the right to keep.</p>
+        <p class="credit">Angels by Melozzo da Forlì, about 1480, <a href="https://commons.wikimedia.org/wiki/File:Angels_Melozzo_(Pinacoteca_Vaticano)_1.jpg">photographed by Alvesgaspar</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, cut out. The paper is a <a href="https://clevelandart.org/art/2019.3">blue sheet from the 1600s</a>, Cleveland Museum of Art, dyed again. Elephant: Raphael's workshop, about 1516.</p>
       </section>
     </div>
 
-    <div class="words" id="formats" role="radiogroup" aria-label="Format"></div>
+    <div class="strip kinds" id="kinds" role="radiogroup" aria-label="Save as"></div>
     <form class="slab" id="form" novalidate>
+      <svg class="icon" aria-hidden="true"><path id="slab-sign" d=""/></svg>
       <input id="link" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Paste a link" aria-label="Paste a link">
       <code id="line" tabindex="0" hidden></code>
-      <button class="disc" id="go" type="submit" aria-label="Save"><svg class="dots" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47"/></svg><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path id="sign" d=""/></svg></button>
+      <button class="disc" id="go" type="submit" aria-label="Save"><svg class="dots" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47"/></svg><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path id="sign" d=""/></svg><b id="verb">Save</b></button>
     </form>
-    <p class="status"><span id="note" role="status"></span> <button class="text" id="act" type="button"></button> <button class="text" id="phone" type="button" hidden>Use on your phone</button></p>
+    <p class="status"><span id="note" role="status"></span> <button class="slip" id="act" type="button"></button><button class="slip" id="options" type="button"></button><button class="slip" id="phone" type="button" hidden></button></p>
     <input id="files" type="file" multiple hidden>
   </div>
-  <button class="text" id="info" type="button">About</button>
+  <button class="slip" id="info" type="button"></button>
 </main>
 </body>
 </html>
