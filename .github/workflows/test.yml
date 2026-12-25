@@ -30,7 +30,7 @@ jobs:
         if: runner.os != 'Windows'
         run: |
           uv run --no-project python -m http.server 8123 --bind 127.0.0.1 --directory dist &
-          sleep 3
+          curl -fsS --retry 60 --retry-delay 1 --retry-all-errors -o /dev/null http://127.0.0.1:8123/start.sh
           curl -fsSL http://127.0.0.1:8123/start.sh | HOLY_FROM=http://127.0.0.1:8123 sh -s -- --no-open &
           curl -fsS --retry 60 --retry-delay 1 --retry-connrefused http://localhost:4873/api/status
           curl -fsS http://localhost:4873/ | grep -q "Holy Video Downloader"
@@ -41,7 +41,9 @@ jobs:
           $env:HOLY_FROM = 'http://127.0.0.1:8123'
           $env:HOLY_NO_OPEN = '1'
           Start-Process uv -ArgumentList 'run --no-project python -m http.server 8123 --bind 127.0.0.1 --directory dist'
-          Start-Sleep 5
+          foreach ($i in 1..60) {
+            try { Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8123/start.ps1 | Out-Null; break } catch { Start-Sleep 1 }
+          }
           Start-Process powershell -ArgumentList '-NoProfile -ExecutionPolicy Bypass -Command "irm http://127.0.0.1:8123/start.ps1 | iex"'
           foreach ($i in 1..60) {
             try { $page = (Invoke-WebRequest -UseBasicParsing http://localhost:4873/).Content; break } catch { Start-Sleep 1 }
