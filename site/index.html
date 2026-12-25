@@ -3,16 +3,31 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Holy Video Downloader</title>
-  <meta name="description" content="Paste a link, keep the video. Free, open source, and it runs on your own computer.">
+  <title>Holy Video Downloader: save YouTube, Instagram and TikTok videos, free</title>
+  <meta name="description" content="Save video or sound from YouTube, Instagram, TikTok, X, Reddit and more. Also converts, cuts and shrinks your own files. Free, open source, no ads, and it runs on your own computer.">
+  <meta name="author" content="Justin Liao">
+  <meta name="robots" content="max-image-preview:large, max-video-preview:-1">
   <meta name="theme-color" content="#1f48b2">
-  <meta property="og:title" content="Holy Video Downloader">
-  <meta property="og:description" content="Paste a link, keep the video. Free, open source, and it runs on your own computer.">
+  <link rel="canonical" href="https://imjustinliao.github.io/Holy-Video-Downloader/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Holy Video Downloader">
+  <meta property="og:title" content="Paste a link, keep the video">
+  <meta property="og:description" content="Free, open source, no ads. It runs on your own computer.">
   <meta property="og:url" content="https://imjustinliao.github.io/Holy-Video-Downloader/">
   <meta property="og:image" content="https://imjustinliao.github.io/Holy-Video-Downloader/card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A Renaissance angel with a gold halo beside a field for a link and a gold Save button">
+  <meta property="og:video" content="https://imjustinliao.github.io/Holy-Video-Downloader/card.mp4">
+  <meta property="og:video:secure_url" content="https://imjustinliao.github.io/Holy-Video-Downloader/card.mp4">
+  <meta property="og:video:type" content="video/mp4">
+  <meta property="og:video:width" content="1200">
+  <meta property="og:video:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="canonical" href="https://imjustinliao.github.io/Holy-Video-Downloader/">
+  <meta name="twitter:creator" content="@imjustinliao">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "name": "Holy Video Downloader", "url": "https://imjustinliao.github.io/Holy-Video-Downloader/", "description": "Save video or sound from YouTube, Instagram, TikTok, X, Reddit and more. Also converts, cuts and shrinks your own files. Free, open source, no ads, and it runs on your own computer.", "applicationCategory": "MultimediaApplication", "operatingSystem": "macOS, Windows, Linux", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "isAccessibleForFree": true, "license": "https://opensource.org/license/mit", "softwareHelp": "https://imjustinliao.github.io/Holy-Video-Downloader/guides/", "image": "https://imjustinliao.github.io/Holy-Video-Downloader/card.png", "sameAs": "https://github.com/imjustinliao/Holy-Video-Downloader", "author": {"@type": "Person", "name": "Justin Liao", "url": "https://imjustinliao.com", "sameAs": ["https://x.com/imjustinliao", "https://github.com/imjustinliao"]}}, {"@type": "VideoObject", "name": "Holy Video Downloader in nine seconds", "description": "Choosing video, sound, GIF or picture on the first screen.", "thumbnailUrl": "https://imjustinliao.github.io/Holy-Video-Downloader/card.png", "contentUrl": "https://imjustinliao.github.io/Holy-Video-Downloader/card.mp4", "uploadDate": "2026-12-24T12:00:00-08:00", "duration": "PT9S"}]}</script>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.png">
   <link rel="preload" href="fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
@@ -22,14 +37,15 @@
   <nav class="rail" aria-label="Main">
     <div>
       <button id="nav-home" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4.5 20 11M6 9.5V19.5h12V9.5M10 19.5V14h4v5.5"/></svg><span>Home</span></button>
+      <a href="guides/"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5c-2-1.6-4.7-2-8-2v13c3.3 0 6 .4 8 2 2-1.6 4.7-2 8-2v-13c-3.3 0-6 .4-8 2zM12 6.5v13"/></svg><span>Guides</span></a>
       <button id="nav-start" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM7.5 9.5l3 2.5-3 2.5M12.5 15h4"/></svg><span>Start</span></button>
       <button id="phone" type="button" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 3h9v18h-9zM11 18h2"/></svg><span>Phone</span></button>
       <button id="info" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v6M12 7.4h.01M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0"/></svg><span>About</span></button>
     </div>
     <div>
       <a href="https://imjustinliao.com" target="_blank" rel="noopener author"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/></svg><span>Justin</span></a>
-      <a href="https://x.com/imjustinliao" target="_blank" rel="noopener me"><svg class="icon mark" viewBox="0 0 24 24" aria-hidden="true"><use href="sites.svg#x"/></svg><span>X</span></a>
-      <a href="https://github.com/imjustinliao/Holy-Video-Downloader" target="_blank" rel="noopener"><svg class="icon mark" viewBox="0 0 24 24" aria-hidden="true"><use href="sites.svg#github"/></svg><span>GitHub</span></a>
+      <a href="https://x.com/imjustinliao" aria-label="imjustinliao on X" target="_blank" rel="noopener me"><svg class="icon mark" viewBox="0 0 24 24" aria-hidden="true"><use href="sites.svg#x"/></svg><span>imjustinliao</span></a>
+      <a href="https://github.com/imjustinliao" aria-label="imjustinliao on GitHub" target="_blank" rel="noopener me"><svg class="icon mark" viewBox="0 0 24 24" aria-hidden="true"><use href="sites.svg#github"/></svg><span>imjustinliao</span></a>
     </div>
     <svg class="ring" viewBox="0 0 38 15" aria-hidden="true"><ellipse cx="19" cy="7.5" rx="16" ry="5" transform="rotate(-7 19 7.5)"/></svg>
   </nav>
@@ -87,7 +103,7 @@
 
       <section class="panel" id="about" inert>
         <h2>Made by Justin Liao</h2>
-        <p>It runs on your own computer, so nobody else sees your links. Only save what you have the right to keep.</p>
+        <p>Holy Video Downloader saves video and sound from most sites, and converts, cuts and shrinks your own files. It runs on your own Mac, Windows or Linux computer, so nobody else sees your links. Only save what you have the right to keep. The code is <a href="https://github.com/imjustinliao/Holy-Video-Downloader">open source</a>.</p>
         <p class="credit">Angels by Melozzo da Forlì, about 1480, <a href="https://commons.wikimedia.org/wiki/File:Angels_Melozzo_(Pinacoteca_Vaticano)_1.jpg">photographed by Alvesgaspar</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, cut out. The paper is a <a href="https://clevelandart.org/art/2019.3">blue sheet from the 1600s</a>, Cleveland Museum of Art, dyed again. Elephant: Raphael's workshop, about 1516.</p>
       </section>
     </div>

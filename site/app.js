@@ -40,7 +40,7 @@ const QUALITY = {
 };
 const NO_QUALITY = ["wav", "flac", "ico", "pack", "unpack"];
 const NO_LIMIT = ["gif", "wav", "flac", "png", "ico", "pdf", "pack", "unpack"];
-const LIMIT = [["", "Off"], ["10", "10 MB"], ["25", "25 MB"], ["100", "100 MB"]];
+const LIMIT = [["", "Off"], ["10", "10 MB"], ["20", "20 MB"], ["50", "50 MB"], ["100", "100 MB"]];
 const BROWSERS = [["chrome", "Chrome"], ["safari", "Safari"], ["firefox", "Firefox"], ["edge", "Edge"], ["brave", "Brave"]];
 
 // Each angel's size, where its halo sits, and the part of the ring that shows above the shoulders.
@@ -316,7 +316,8 @@ function summary() {
 function rail() {
   const here = $({ start: "nav-start", pair: "phone", about: "info" }[now] || "nav-home"), ring = document.querySelector(".rail .ring");
   for (const b of document.querySelectorAll(".rail button")) b.toggleAttribute("aria-current", b === here);
-  const x = here.offsetLeft + here.offsetWidth / 2, y = here.offsetTop, [a, b] = ring.at || [x, y];
+  const wide = here.offsetWidth > 70, x = here.offsetLeft + (wide ? here.offsetWidth - 30 : here.offsetWidth / 2), y = here.offsetTop,  // over the icon
+    [a, b] = ring.at || [x, y];
   ring.at = [x, y];
   ring.style.transform = `translate(${x}px, ${y}px)`;
   if (a !== x || b !== y) move(ring, [{ transform: `translate(${a}px, ${b}px)` }, { transform: `translate(${(a + x) / 2 + (a === x ? 26 : 0)}px, ${(b + y) / 2 - (b === y ? 16 : 0)}px) rotate(20deg)`, offset: .5 }, { transform: `translate(${x}px, ${y}px)` }], 420, 0);
@@ -638,6 +639,8 @@ if (handed.get("format") in EVERY) format = handed.get("format");
 state("idle");
 offer();
 ready();
+if (location.hash === "#about") { history.replaceState(null, "", location.pathname + location.search); open("about"); }
+if (!local && handed.get("url")) { $("link").value = handed.get("url"); say("Now press Save.", "Clear", letGo); }
 if (local) {
   if (handed.get("url")) { $("link").value = handed.get("url"); history.replaceState(null, "", "/"); look(); }
   ask("/api/status").then((status) => { phone = status.phone; tell(); }).catch(() => {});

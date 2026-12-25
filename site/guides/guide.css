@@ -1,0 +1,47 @@
+/* Guides: the same paper, for reading. A white sheet laid on the blue one, and the page scrolls. */
+html { scroll-behavior: smooth; }
+body.read { height: auto; min-height: 100%; }
+.read .rail { position: fixed; }
+.read .rail .ring { transform: translate(88px, 61px); }
+.top, .page, .shelf { padding-inline: max(150px, calc((100vw - 1040px) / 2)) 48px; }
+.top { padding-block: 84px 64px; }
+.top h1 { white-space: normal; font-size: clamp(40px, 5.4vw, 78px); line-height: .96; margin: 0; max-width: 13em; }
+.top .lead { margin-top: 24px; max-width: 32em; }
+.cover { padding: 12px 12px 30px; background: #f6f3f4; transform: rotate(2.4deg); box-shadow: 0 1px 2px rgb(4 10 36 / .4), 6px 16px 24px -6px rgb(4 10 36 / .6); align-self: center; margin: 34px 0 0; }
+.cover img { width: 100%; height: auto; }
+@media (min-width: 1100px) { .cover { margin: 0; } .top.has { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 56px; padding-inline: max(150px, calc((100vw - 1180px) / 2)) 64px; } .top.has h1 { font-size: clamp(40px, 4.5vw, 66px); } .has ~ .page { padding-left: max(150px, calc((100vw - 1180px) / 2)); } }
+.by { margin-top: 22px; font-size: 16px; opacity: .85; }
+.page { position: relative; color: var(--deep); padding-block: 84px 96px; -webkit-mask: url(../paper/edge.webp) 0 0 / 1288px 36px repeat-x, linear-gradient(#000 0 0) 0 35px / 100% 100% no-repeat; mask: url(../paper/edge.webp) 0 0 / 1288px 36px repeat-x, linear-gradient(#000 0 0) 0 35px / 100% 100% no-repeat; }
+.page > * { max-width: 42em; }
+.page h2 { font-size: 34px; letter-spacing: -.02em; line-height: 1.1; margin: 56px 0 14px; }
+.page h2:first-child { margin-top: 0; }
+.page p, .page li { font-size: 19px; line-height: 1.55; }
+.page p + p { margin-top: 14px; }
+.page ol, .page ul { padding-left: 1.3em; display: grid; gap: 10px; margin-block: 14px; }
+.page a:hover { text-decoration-color: #c98a00; }
+.answer { font-size: 22px !important; line-height: 1.45 !important; font-weight: 500; }
+.page code { font: 500 15px/1.5 ui-monospace, Menlo, monospace; }
+.page pre { max-width: 46em; margin: 14px 0; padding: 14px 16px; background: var(--deep); color: #fff; overflow-x: auto; }
+.page table { width: 100%; max-width: 46em; margin: 20px 0; border-collapse: collapse; font-size: 18px; }
+.page th, .page td { padding: 12px 14px 12px 0; text-align: left; vertical-align: top; border-bottom: 2px dotted rgb(13 37 102 / .35); }
+.page th { font-weight: 600; }
+.wide { max-width: 46em; overflow-x: auto; }
+figure { margin: 30px 0; } figcaption { margin-top: 10px; font-size: 16px; }
+.print { display: inline-block; padding: 10px 10px 0; background: #fbf9fa; transform: rotate(-1.5deg); box-shadow: 0 1px 2px rgb(4 10 36 / .4), 4px 12px 18px -4px rgb(4 10 36 / .5); }
+.print img, .print video { display: block; width: min(420px, 100%); height: auto; } .print figcaption { padding: 0 2px 12px; font-weight: 500; }
+.page .slab { max-width: 520px; margin: 34px 42px 10px 0; text-decoration: none; } .say { flex: 1; padding-left: 14px; font-size: 19px; color: #55618a; }
+.go { display: inline-flex; align-items: center; gap: 9px; height: 44px; padding: 0 18px 0 13px; background: var(--gold); color: var(--deep); font-weight: 600; text-decoration: none; box-shadow: 0 1px 2px rgb(4 10 36 / .4); }
+.go .icon { width: 21px; height: 21px; }
+.shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 44px 40px; padding-block: 20px 110px; }
+.shelf a { padding: 12px 12px 0; background: #f6f3f4; color: var(--deep); text-decoration: none; box-shadow: 0 1px 2px rgb(4 10 36 / .4), 4px 12px 18px -4px rgb(4 10 36 / .6); transition: transform 220ms var(--ease); }
+.shelf a:nth-child(odd) { transform: rotate(-1.4deg); } .shelf a:nth-child(even) { transform: rotate(1.1deg); }
+.shelf a:hover { transform: rotate(0) translateY(-5px); }
+.shelf img { width: 100%; height: auto; } .shelf b { display: block; padding: 14px 2px 18px; font-size: 21px; font-weight: 500; line-height: 1.2; }
+.more h2 { padding: 60px 48px 28px max(150px, calc((100vw - 1040px) / 2)); font-size: 34px; letter-spacing: -.02em; }
+@media (max-width: 860px) {
+  .top, .page, .shelf { padding-inline: 24px; } .top { padding-block: 96px 44px; } .more h2 { padding-inline: 24px; }
+  .read .rail .ring { transform: translate(86px, -10px); }
+  .page table { font-size: 16px; } .wide table.big { min-width: 660px; }
+  .page { padding-block: 64px 72px; } .page h2 { font-size: 28px; } .page p, .page li { font-size: 18px; } .answer { font-size: 20px !important; }
+}
+@media (max-width: 860px) and (max-height: 480px) { .read .rail .ring { transform: translate(18px, 47px); } }

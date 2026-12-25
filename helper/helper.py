@@ -49,7 +49,7 @@ QUALITY = {
     "image": ("best", "same", "25", "50", "200", "400"),
     "archive": ("best", "same"),
 }
-LIMITS = (10, 25, 100)  # megabytes
+LIMITS = (10, 20, 25, 50, 100)  # Discord allows 20 MB for free and 50 with Nitro Basic; many mailboxes 25
 BROWSERS = ("chrome", "safari", "firefox", "edge", "brave")
 LARGEST_FILE = 20_000_000_000
 
@@ -597,6 +597,8 @@ class Handler(BaseHTTPRequestHandler):
             job = JOBS.get(path.removeprefix("/api/jobs/"))
             return self.send(200, job.public()) if job else self.send(404, {"error": "No such download."})
         file = (SITE / (path.lstrip("/") or "index.html")).resolve()
+        if file.is_dir():
+            file /= "index.html"
         if SITE.resolve() not in file.parents or not file.is_file():
             return self.send(404, b"Not found", "text/plain")
         kind = {".js": "text/javascript", ".woff2": "font/woff2", ".svg": "image/svg+xml"}.get(

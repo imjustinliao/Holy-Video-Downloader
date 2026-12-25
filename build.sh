@@ -11,7 +11,7 @@ rm -rf dist
 mkdir -p dist/pack/helper
 cp helper/*.py dist/pack/helper/
 cp -R site dist/pack/site
-for file in index.html app.js start.sh start.ps1; do
+(cd site && find . -name "*.html" -o -name "*.xml" -o -name app.js -o -name "start.*") | while read -r file; do
   sed "s|$HERE|$SITE_URL|g" "site/$file" > "dist/pack/site/$file"
 done
 cp -R dist/pack/site/. dist/
