@@ -26,7 +26,7 @@ curl -fsSL https://imjustinliao.github.io/Holy-Video-Downloader/start.sh | sh
 irm https://imjustinliao.github.io/Holy-Video-Downloader/start.ps1 | iex
 ```
 
-The player opens in your browser. To use it from a phone, press “Use on your phone” on the computer and scan the code; both have to be on the same Wi-Fi. Files are saved in your Downloads folder. Press Ctrl+C in the window to turn it off, and run the same line to start it again.
+It opens in your browser. Copy a link anywhere, press the gold button, and the video is saved. (Some browsers ask before they let the page read what you copied.) To use it from a phone, press “Use on your phone” on the computer and scan the code; both have to be on the same Wi-Fi. Files are saved in your Downloads folder. Press Ctrl+C in the window to turn it off, and run the same line to start it again.
 
 ## Formats
 
