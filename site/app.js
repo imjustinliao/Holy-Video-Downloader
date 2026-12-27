@@ -6,10 +6,9 @@ const COMMAND = { unix: `curl -fsSL ${HOME}/start.sh | sh`, windows: `irm ${HOME
 const PACK = ["--refresh", "--from", `${HOME}/app.tar.gz`, "holy-agent"];
 const AGENT = {
   claude: { how: "Copy this line. Paste it in Terminal.", line: `claude mcp add --scope user holy-video-downloader -- uvx ${PACK.join(" ")}` },
-  other: { how: "Copy this. Paste it in the app's MCP settings.", line: JSON.stringify({ mcpServers: { "holy-video-downloader": { command: "uvx", args: PACK } } }) },
+  other: { how: "Copy this. Paste it in the MCP settings of Cursor, Claude Desktop or your app.", line: JSON.stringify({ mcpServers: { "holy-video-downloader": { command: "uvx", args: PACK } } }) },
 };
 const SIGN = {
-  ai: "M4 5h16v11h-8l-4.5 4v-4H4zM12 7.3l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z",
   save: "M12 4.5v11M7 11l5 5 5-5M5.5 19.5h13", stop: "M8 8h8v8H8z",
   copy: "M9 9h10v10H9zM15 9V5H5v10h4", done: "M5.5 12.5 10 17l8.5-9.5", clear: "M7 7l10 10M17 7 7 17",
   send: "M12 15V4M7.5 8 12 3.5 16.5 8M6 12v8h12v-8",
@@ -351,7 +350,6 @@ function tell() {
   const kind = kindOf(format), state = stage.dataset.state;
   $("options").hidden = !!PANELS[now] || !["idle", "ready", "done"].includes(state) || kind === "zip" || kind === "unzip";
   slip($("options"), "options", summary());
-  $("ai").hidden = !!PANELS[now] || state !== "idle";
   if (now === "more") $("line").textContent = summary();
   $("phone").hidden = !local || phone;
   rail();
@@ -620,7 +618,6 @@ $("nav-home").addEventListener("click", () => { if (PANELS[now]) back(); else if
 $("nav-start").addEventListener("click", begin);
 $("nav-start").hidden = local;
 for (const id of ["nav-agent", "ai"]) $(id).addEventListener("click", () => { copied = false; open("agent"); });
-slip($("ai"), "ai", "Use with AI");
 $("files").addEventListener("change", ({ target }) => { take([...target.files]); target.value = ""; });
 for (const id of ["from", "to"]) $(id).addEventListener("input", tell);
 for (const id of ["from", "to"]) $(id).addEventListener("keydown", (e) => { if (e.key === "Enter") back(); });
@@ -670,7 +667,7 @@ command(system);
 let app = "claude";
 $("nav-agent").hidden = carried;  // the apps are on a computer, and a phone's row of tabs is full
 const appKind = (which) => { app = which; copied = false; $("agent-how").textContent = AGENT[which].how; if (now === "agent") { slab(); tell(); } };
-words($("app-kind"), [["claude", "Claude Code"], ["other", "Cursor and others"]], app, appKind);
+words($("app-kind"), [["claude", "Claude Code"], ["other", "Any MCP app"]], app, appKind);
 appKind(app);
 
 const handed = new URLSearchParams(location.hash.slice(1));
@@ -678,7 +675,7 @@ if (handed.get("format") in EVERY) format = handed.get("format");
 state("idle");
 offer();
 ready();
-if (location.hash === "#ai") { history.replaceState(null, "", location.pathname + location.search); open("agent"); }
+if (["#ai", "#agents", "#mcp"].includes(location.hash)) { history.replaceState(null, "", location.pathname + location.search); open("agent"); }
 if (location.hash === "#about") { history.replaceState(null, "", location.pathname + location.search); open("about"); }
 if (!local && handed.get("url")) { $("link").value = handed.get("url"); say("Now press Save.", "Clear", letGo); }
 if (local) {

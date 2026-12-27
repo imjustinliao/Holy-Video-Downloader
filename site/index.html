@@ -40,7 +40,7 @@
       <button id="nav-home" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4.5 20 11M6 9.5V19.5h12V9.5M10 19.5V14h4v5.5"/></svg><span>Home</span></button>
       <a href="guides/"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5c-2-1.6-4.7-2-8-2v13c3.3 0 6 .4 8 2 2-1.6 4.7-2 8-2v-13c-3.3 0-6 .4-8 2zM12 6.5v13"/></svg><span>Guides</span></a>
       <button id="nav-start" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM7.5 9.5l3 2.5-3 2.5M12.5 15h4"/></svg><span>Start</span></button>
-      <button id="nav-agent" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8l-4.5 4v-4H4zM12 7.3l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z"/></svg><span>Your AI</span></button>
+      <button id="nav-agent" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8l-4.5 4v-4H4zM12 7.3l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z"/></svg><span>Agents</span></button>
       <button id="phone" type="button" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 3h9v18h-9zM11 18h2"/></svg><span>Phone</span></button>
       <button id="info" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v6M12 7.4h.01M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0"/></svg><span>About</span></button>
     </div>
@@ -66,6 +66,7 @@
   <div class="pane">
     <div class="panels">
       <section class="panel on" id="intro">
+        <button class="lit" id="ai" type="button"><i aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M4 5h16v11h-8l-4.5 4v-4H4zM12 7.3l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z"/></svg></i><span>For AI agents</span><b>MCP</b></button>
         <h1>Holy <br><span class="v">Video</span> <br>Downloader</h1>
         <p class="sites" role="img" aria-label="Works with YouTube, Instagram, TikTok, X, Reddit and more"><svg aria-hidden="true"><use href="sites.svg#youtube"/></svg><svg aria-hidden="true"><use href="sites.svg#instagram"/></svg><svg aria-hidden="true"><use href="sites.svg#tiktok"/></svg><svg aria-hidden="true"><use href="sites.svg#x"/></svg><svg aria-hidden="true"><use href="sites.svg#reddit"/></svg><span>and more</span></p>
       </section>
@@ -97,10 +98,10 @@
       </section>
 
       <section class="panel" id="agent" inert>
-        <h2>Let your AI do it</h2>
+        <h2>Let your agent do it</h2>
         <p class="lead desk"><span id="agent-how"></span> Then just ask: “Save this video as an MP3.”</p>
-        <p class="lead hand-held">Claude, Cursor and other AI apps on your computer can save and convert for you. Send yourself this page.</p>
-        <div class="strip desk" id="app-kind" role="radiogroup" aria-label="Your AI app"></div>
+        <p class="lead hand-held">Claude, Cursor and other agents that use MCP can save and convert for you, on your computer. Send yourself this page.</p>
+        <div class="strip desk" id="app-kind" role="radiogroup" aria-label="Your agent"></div>
       </section>
 
       <section class="panel" id="pair" inert>
@@ -124,7 +125,7 @@
       <code id="line" tabindex="0" hidden></code>
       <button class="disc" id="go" type="submit" aria-label="Save"><svg class="dots" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47"/></svg><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path id="sign" d=""/></svg><b id="verb">Save</b></button>
     </form>
-    <p class="status"><span id="note" role="status"></span> <button class="slip" id="act" type="button"></button><button class="slip" id="options" type="button"></button><button class="slip" id="ai" type="button"></button></p>
+    <p class="status"><span id="note" role="status"></span> <button class="slip" id="act" type="button"></button><button class="slip" id="options" type="button"></button></p>
     <input id="files" type="file" multiple hidden>
   </div>
 </main>
