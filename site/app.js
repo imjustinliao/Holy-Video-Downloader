@@ -350,6 +350,7 @@ function tell() {
   const kind = kindOf(format), state = stage.dataset.state;
   $("options").hidden = !!PANELS[now] || !["idle", "ready", "done"].includes(state) || kind === "zip" || kind === "unzip";
   slip($("options"), "options", summary());
+  $("ai").hidden = !!PANELS[now] || !["idle", "ready", "done"].includes(state);
   if (now === "more") $("line").textContent = summary();
   $("phone").hidden = !local || phone;
   rail();

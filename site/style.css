@@ -166,15 +166,10 @@ h2 { font-size: clamp(38px, min(5vw, 9svh), 76px); }
 .credit { font-size: 15px; }
 #about p { max-width: 34em; }
 #system { max-width: 340px; margin-top: 14px; }
-/* The way in for agents: night paper, lit by its own halo and by nothing else */
-.lit { justify-self: start; position: relative; display: flex; align-items: center; height: 52px; padding-left: 16px; gap: 12px; color: #fff; font-weight: 500; font-size: 20px;
-  background: radial-gradient(190px 92px at 28px -6px, #ffb43a, #d9662f 26%, #7d2f55 54%, #2b1f63 80%, #0d1a52); box-shadow: 0 0 40px -2px rgb(255 176 58 / .55), 2px 6px 12px rgb(4 10 36 / .5); transform: rotate(-1.2deg); }
-.lit i { position: relative; display: grid; color: #fff; }
-.lit i::before { content: ""; position: absolute; left: 50%; top: -15px; width: 30px; height: 10px; margin-left: -15px; border: 2.8px solid #ffe08a; border-radius: 50%; rotate: -7deg; filter: drop-shadow(0 0 5px #ffd060); animation: breathe 3.6s ease-in-out infinite alternate; }
-.lit b { align-self: stretch; display: grid; place-items: center; padding: 0 15px; font-weight: 600; color: var(--gold); border-left: 2px dashed rgb(255 197 61 / .45); }
-.panel.on > .lit { transform: rotate(-1.2deg); } .panel.on > .lit:active { transform: rotate(0) scale(.97); }
-@media (hover: hover) { .panel.on > .lit:hover { transform: rotate(0); box-shadow: 0 0 46px 0 rgb(255 197 61 / .6), 2px 6px 12px rgb(4 10 36 / .5); } }
-@keyframes breathe { from { opacity: .75; } to { opacity: 1; filter: drop-shadow(0 0 10px #ffd060); } }
+/* The way in for agents: one small night-blue slip beside the options, gold letters under its own halo */
+.slip.mcp { position: relative; padding: 0 17px; background: var(--deep); color: var(--gold); font-weight: 600; letter-spacing: .06em; }
+.slip.mcp::before { content: ""; position: absolute; left: 50%; top: -7px; width: 30px; height: 9px; margin-left: -15px; border: 2.5px solid var(--gold); border-radius: 50%; rotate: -7deg; }
+@media (hover: hover) { .slip.mcp:hover { background: #17347f; } }
 #app-kind { max-width: 400px; margin-top: 14px; }
 #browsers { margin-top: 10px; }
 
@@ -259,7 +254,6 @@ h2 { font-size: clamp(38px, min(5vw, 9svh), 76px); }
   h1 { font-size: min(8vw, 13.4svh); } h2 { font-size: min(5vw, 10svh); }
   .lead { font-size: 17px; }
   .kinds { margin-top: 20px; } .kinds label { flex-direction: row; height: 44px; gap: 7px; } .strip label { height: 38px; }
-  .lit { height: 40px; font-size: 17px; }
   .slab { margin-top: 18px; height: 50px; } .slab code { line-height: 50px; } .status { margin-top: 18px; }
   .classic { grid-area: 1 / 8 / 2 / 13; justify-self: start; width: min(17vw, 34svh); margin: 0 0 8svh -14px; }
   .seat { grid-area: 1 / 8 / 2 / 13; height: 100svh; }

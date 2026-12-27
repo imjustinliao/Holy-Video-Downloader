@@ -32,6 +32,11 @@ Ask the person before you change their settings. The app usually has to be resta
 
 Files are saved in the Downloads folder, or in the folder set as HOLY_FOLDER. It can't save copy-protected (DRM) or live video. Only save what the person has the right to keep.
 
+## For people
+
+- Start once: `curl -fsSL https://imjustinliao.github.io/Holy-Video-Downloader/start.sh | sh` (Mac, Linux) or `irm https://imjustinliao.github.io/Holy-Video-Downloader/start.ps1 | iex` (Windows). The helper then starts by itself at sign-in, and the page is at http://localhost:4873.
+- [Browser extension](https://imjustinliao.github.io/Holy-Video-Downloader/guides/browser-extension/) for Chrome, Edge, Brave and Firefox: right-click to save.
+
 ## More
 
 - [Source code](https://github.com/imjustinliao/Holy-Video-Downloader): MIT licence

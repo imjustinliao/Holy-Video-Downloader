@@ -85,8 +85,9 @@ The website is only a page. The work is done by a small helper on your own compu
 - Phone use is off until you turn it on. Then a phone needs the key in the code, which changes every time. It's plain HTTP on your own network, so don't turn it on over public Wi-Fi.
 - Some posts are only shown to signed-in people. If you choose a browser when asked, yt-dlp reads that browser's cookies on your computer and sends them only to the site you are downloading from.
 - It doesn't get around copy protection (DRM).
+- The public website counts visits with Google Analytics. The page on your own computer doesn't, and your links and files are never sent.
 
-Everything it adds is in `~/.holy-video-downloader`, plus [uv](https://docs.astral.sh/uv/), the tool that runs it. Delete the folder to remove it.
+Everything it adds is in `~/.holy-video-downloader`, plus [uv](https://docs.astral.sh/uv/), the tool that runs it, and one small auto-start entry. To remove it, turn the auto-start off (see [Start](#start)), then delete the folder.
 
 ## Make it yours
 
