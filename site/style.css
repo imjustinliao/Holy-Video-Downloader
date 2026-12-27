@@ -46,6 +46,7 @@ button { border: 0; background: none; padding: 0; cursor: pointer; -webkit-tap-h
 .rail div:first-child > :nth-child(3) { --y: -150px; --r: .9deg; --dye: rgb(31 92 86 / .86); }
 .rail div:first-child > :nth-child(4) { --y: -260px; --r: -.5deg; --dye: rgb(31 92 86 / .86); }
 .rail div:first-child > :nth-child(5) { --y: -390px; --r: .6deg; --dye: rgb(112 31 51 / .88); }
+.rail div:first-child > :nth-child(6) { --y: -110px; --r: -.6deg; --dye: rgb(92 72 112 / .86); }
 .rail div:nth-child(2) > :nth-child(1) { --y: -470px; --r: .7deg; --dye: rgb(92 72 112 / .86); }
 .rail div:nth-child(2) > :nth-child(2) { --y: -80px; --r: -.9deg; --dye: rgb(12 24 78 / .88); }
 .rail div:nth-child(2) > :nth-child(3) { --y: -330px; --r: .5deg; --dye: rgb(31 92 86 / .86); }
@@ -165,6 +166,7 @@ h2 { font-size: clamp(38px, min(5vw, 9svh), 76px); }
 .credit { font-size: 15px; }
 #about p { max-width: 34em; }
 #system { max-width: 340px; margin-top: 14px; }
+#app-kind { max-width: 400px; margin-top: 14px; }
 #browsers { margin-top: 10px; }
 
 /* The angels. Two places to lie: under the sheets and over them. */

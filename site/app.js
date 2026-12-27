@@ -2,7 +2,14 @@
 
 const HOME = "https://imjustinliao.github.io/Holy-Video-Downloader"; // build.sh puts a fork's own address here
 const COMMAND = { unix: `curl -fsSL ${HOME}/start.sh | sh`, windows: `irm ${HOME}/start.ps1 | iex` };
+// The same pack, started by an AI app instead of a person. The README and llms.txt show it too.
+const PACK = ["--refresh", "--from", `${HOME}/app.tar.gz`, "holy-agent"];
+const AGENT = {
+  claude: { how: "Copy this line. Paste it in Terminal.", line: `claude mcp add --scope user holy-video-downloader -- uvx ${PACK.join(" ")}` },
+  other: { how: "Copy this. Paste it in the app's MCP settings.", line: JSON.stringify({ mcpServers: { "holy-video-downloader": { command: "uvx", args: PACK } } }) },
+};
 const SIGN = {
+  ai: "M4 5h16v11h-8l-4.5 4v-4H4zM12 7.3l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z",
   save: "M12 4.5v11M7 11l5 5 5-5M5.5 19.5h13", stop: "M8 8h8v8H8z",
   copy: "M9 9h10v10H9zM15 9V5H5v10h4", done: "M5.5 12.5 10 17l8.5-9.5", clear: "M7 7l10 10M17 7 7 17",
   send: "M12 15V4M7.5 8 12 3.5 16.5 8M6 12v8h12v-8",
@@ -53,7 +60,7 @@ const ANGELS = {
 const PLAYS = { video: "viola", audio: "lute", gif: "tambourine", image: "drum", zip: "drum", unzip: "drum" };
 // What lies under each panel, who sits on it, and what the slab says there.
 const PANELS = {
-  more: { sheet: "wine", angel: "drum" }, signin: { sheet: "wine", angel: "lute" }, start: { sheet: "wine", angel: "lute" },
+  more: { sheet: "wine", angel: "drum" }, signin: { sheet: "wine", angel: "lute" }, start: { sheet: "wine", angel: "lute" }, agent: { sheet: "wine", angel: "tambourine" },
   about: { sheet: "white", angel: "drum", line: "Free and open source" }, pair: { sheet: "white", angel: "tambourine" },
 };
 
@@ -150,17 +157,18 @@ function open(name) {
   requestAnimationFrame(placeAll);
 }
 const back = () => open(home);
+const hands = () => now === "start" || now === "agent";  // the two that give you a line to copy
 
 // The slab and the disc are always there. This is what they are for just now.
 function slab() {
-  const line = now === "start" ? (carried ? location.href.split(/[?#]/)[0] : COMMAND[system]) : now === "more" ? summary() : now === "pair" ? $("address").textContent : PANELS[now]?.line, state = stage.dataset.state;
+  const line = hands() ? (carried ? location.href.split(/[?#]/)[0] : now === "agent" ? AGENT[app].line : COMMAND[system]) : now === "more" ? summary() : now === "pair" ? $("address").textContent : PANELS[now]?.line, state = stage.dataset.state;
   const was = $("line").hidden ? "" : $("line").textContent;
   $("link").hidden = !!line;
   $("line").hidden = !line;
   $("line").textContent = line || "";
   if ((line || "") !== was) move(line ? $("line") : $("link"), [{ opacity: 0, transform: "translateX(-14px)" }, { opacity: 1, transform: "none" }], 360, 0);
-  $("slab-sign").setAttribute("d", SIGN[now === "start" ? (carried ? "link" : "copy") : now === "more" ? kindOf(format) : now === "about" ? "about" : now === "pair" ? "link" : files.length || $("link").readOnly ? "file" : "link"]);
-  const [sign, label] = now === "start" ? (carried ? ["send", "Send"] : ["copy", "Copy"])
+  $("slab-sign").setAttribute("d", SIGN[hands() ? (carried ? "link" : "copy") : now === "more" ? kindOf(format) : now === "about" ? "about" : now === "pair" ? "link" : files.length || $("link").readOnly ? "file" : "link"]);
+  const [sign, label] = hands() ? (carried ? ["send", "Send"] : ["copy", "Copy"])
     : now === "signin" ? ["clear", "Clear"] : now === "about" ? ["back", "Back"] : PANELS[now] ? ["done", "Done"]
     : state === "working" ? ["stop", "Stop"] : ["save", keep ? "Keep" : "Save"];
   face(sign, label);
@@ -304,7 +312,7 @@ function slip(button, sign, word) {
   button.innerHTML = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${SIGN[sign]}"/></svg>`;
   button.append(word);
 }
-const SLIPS = { Files: "file", Clear: "clear", Show: "folder", Back: "back", "Open it": "play", "Turn off": "off", "Try again": "gif", "Justin's note": "note" };
+const SLIPS = { Files: "file", Clear: "clear", Show: "folder", Back: "back", "Open it": "play", "Turn off": "off", "Try again": "gif", "Justin's note": "note", Start: "play" };
 
 // What you will get, in a few words: "MP4, 1080p".
 function summary() {
@@ -314,7 +322,7 @@ function summary() {
 
 // The rail says where you are, with the same halo.
 function rail() {
-  const here = $({ start: "nav-start", pair: "phone", about: "info" }[now] || "nav-home"), ring = document.querySelector(".rail .ring");
+  const here = $({ start: "nav-start", agent: carried ? "nav-home" : "nav-agent", pair: "phone", about: "info" }[now] || "nav-home"), ring = document.querySelector(".rail .ring");
   for (const b of document.querySelectorAll(".rail button")) b.toggleAttribute("aria-current", b === here);
   const wide = here.offsetWidth > 70, x = here.offsetLeft + (wide ? here.offsetWidth - 30 : here.offsetWidth / 2), y = here.offsetTop,  // over the icon
     [a, b] = ring.at || [x, y];
@@ -332,6 +340,7 @@ function say(...what) {
 function tell() {
   let [text = "", word, go] = said;
   if (now === "start") [text, word, go] = carried ? ["", "Back", back] : [copied ? "Copied. Now paste it there." : "Started it already?", "Open it", () => location.assign($("start").dataset.open)];
+  if (now === "agent") [text, word, go] = carried || local ? [copied ? "Copied. Now paste it there." : "", "Back", back] : [copied ? "Copied. Now paste it there." : "New here? Start it once first.", "Start", begin];
   if (now === "pair") [text, word, go] = ["", "Turn off", () => { ask("/api/phone/off", {}).catch(fail); back(); }];
   if (now === "about") [text, word, go] = ["", "Justin's note", letter];
   if (["more", "signin"].includes(now)) [text, word, go] = [];
@@ -342,6 +351,7 @@ function tell() {
   const kind = kindOf(format), state = stage.dataset.state;
   $("options").hidden = !!PANELS[now] || !["idle", "ready", "done"].includes(state) || kind === "zip" || kind === "unzip";
   slip($("options"), "options", summary());
+  $("ai").hidden = !!PANELS[now] || state !== "idle";
   if (now === "more") $("line").textContent = summary();
   $("phone").hidden = !local || phone;
   rail();
@@ -488,7 +498,7 @@ async function take(list) {
 // The one button. On the first screen it takes the link you copied, reads it and saves it.
 async function press() {
   document.body.classList.remove("fresh");
-  if (now === "start") return hand();
+  if (hands()) return hand();
   if (now === "signin") return letGo();
   if (PANELS[now]) return back();
   if (stage.dataset.state === "working") { halt = true; say("Stopping"); if (job) ask(`/api/jobs/${job}/stop`, {}).catch(() => {}); return; }
@@ -525,7 +535,7 @@ async function hand() {
   copied = true;
   face("done", "Copied");
   tell();
-  setTimeout(() => { if (now === "start") slab(); }, 1800);
+  setTimeout(() => { if (hands()) slab(); }, 1800);
 }
 
 let keep = null;  // on a phone: the finished file, waiting for one more press
@@ -609,6 +619,8 @@ $("info").addEventListener("click", () => open("about"));
 $("nav-home").addEventListener("click", () => { if (PANELS[now]) back(); else if (stage.dataset.state !== "working") letGo(); });
 $("nav-start").addEventListener("click", begin);
 $("nav-start").hidden = local;
+for (const id of ["nav-agent", "ai"]) $(id).addEventListener("click", () => { copied = false; open("agent"); });
+slip($("ai"), "ai", "Use with AI");
 $("files").addEventListener("change", ({ target }) => { take([...target.files]); target.value = ""; });
 for (const id of ["from", "to"]) $(id).addEventListener("input", tell);
 for (const id of ["from", "to"]) $(id).addEventListener("keydown", (e) => { if (e.key === "Enter") back(); });
@@ -655,11 +667,18 @@ const command = (which) => { system = which; $("app").textContent = which === "w
 words($("system"), [["unix", "Mac, Linux"], ["windows", "Windows"]], system, command);
 command(system);
 
+let app = "claude";
+$("nav-agent").hidden = carried;  // the apps are on a computer, and a phone's row of tabs is full
+const appKind = (which) => { app = which; copied = false; $("agent-how").textContent = AGENT[which].how; if (now === "agent") { slab(); tell(); } };
+words($("app-kind"), [["claude", "Claude Code"], ["other", "Cursor and others"]], app, appKind);
+appKind(app);
+
 const handed = new URLSearchParams(location.hash.slice(1));
 if (handed.get("format") in EVERY) format = handed.get("format");
 state("idle");
 offer();
 ready();
+if (location.hash === "#ai") { history.replaceState(null, "", location.pathname + location.search); open("agent"); }
 if (location.hash === "#about") { history.replaceState(null, "", location.pathname + location.search); open("about"); }
 if (!local && handed.get("url")) { $("link").value = handed.get("url"); say("Now press Save.", "Clear", letGo); }
 if (local) {
