@@ -19,6 +19,10 @@ New-Item -ItemType Directory -Force $dir | Out-Null
 Write-Host 'Getting the newest version...'
 $pack = Join-Path $dir 'app.tar.gz'
 Invoke-WebRequest -UseBasicParsing "$from/app.tar.gz" -OutFile $pack
+# Stop a helper that is already running from this folder, so the new one can start.
+Get-CimInstance Win32_Process -ErrorAction SilentlyContinue |
+    Where-Object { $_.ProcessId -ne $PID -and $_.CommandLine -like "*$dir*helper.py*" } |
+    ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 foreach ($old in 'helper', 'site') {
     $path = Join-Path $dir $old
     if (Test-Path $path) { Remove-Item -Recurse -Force $path }
@@ -29,4 +33,12 @@ Remove-Item $pack
 
 # Sites change often, so yt-dlp is brought up to date at every start.
 $options = if ($env:HOLY_NO_OPEN) { @('--no-open') } else { @() }
-uv run --upgrade --script (Join-Path $dir 'helper\helper.py') @options
+$helper = Join-Path $dir 'helper\helper.py'
+# $env:HOLY_OFF = 1 before the line turns the auto-start off again.
+if ($env:HOLY_OFF) { uv run -q --script $helper --autostart off; return }
+if ($env:HOLY_AUTOSTART -ne '0') {
+    uv run --upgrade --script $helper --autostart on @options
+    if ($LASTEXITCODE -eq 0) { return }
+    Write-Host "It can't start by itself here, so keep this window open."
+}
+uv run --upgrade --script $helper @options

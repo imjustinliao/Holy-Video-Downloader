@@ -1,0 +1,34 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Holy Video Downloader</title>
+<link rel="stylesheet" href="popup.css">
+<script src="popup.js" defer></script>
+<main>
+  <h1>Holy <span>Video</span> Downloader</h1>
+  <section id="on">
+    <p class="lead">Save what's on this page</p>
+    <div class="tickets">
+      <button data-kind="video"><svg viewBox="0 0 24 24"><path d="M4 5.5h16v13H4zM10.3 9.2v5.6l4.7-2.8z"/></svg>Video</button>
+      <button data-kind="audio"><svg viewBox="0 0 24 24"><path d="M9 17.5V6l10-2v11.5M9 17.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M19 15.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0"/></svg>Sound</button>
+      <button data-kind="gif"><svg viewBox="0 0 24 24"><path d="M5 11.5a7 7 0 0 1 12-4.4l2 2M19 4.6v4.5h-4.5M19 12.5a7 7 0 0 1-12 4.4l-2-2M5 19.4v-4.5h4.5"/></svg>GIF</button>
+    </div>
+    <p id="status" role="status"></p>
+    <button id="show" class="slip" hidden>Show file</button>
+    <dl>
+      <dt><label for="video">Video</label></dt>
+      <dd><select id="video"><option value="mp4">MP4</option><option value="mov">MOV</option><option value="mkv">MKV</option><option value="webm">WebM</option></select></dd>
+      <dt><label for="quality">Quality</label></dt>
+      <dd><select id="quality"><option value="480">480p</option><option value="720">720p</option><option value="1080">1080p</option><option value="best">Best</option></select></dd>
+      <dt><label for="audio">Sound</label></dt>
+      <dd><select id="audio"><option value="mp3">MP3</option><option value="m4a">M4A</option><option value="wav">WAV</option><option value="flac">FLAC</option></select></dd>
+    </dl>
+    <p class="hint">Or right-click a video, a link or a picture.</p>
+  </section>
+  <section id="off" hidden>
+    <p class="lead">Turn the helper on once</p>
+    <p>Paste this line in Terminal (Mac, Linux). After that it starts by itself.</p>
+    <code>curl -fsSL https://imjustinliao.github.io/Holy-Video-Downloader/start.sh | sh</code>
+    <p>On Windows, paste this in PowerShell.</p>
+    <code>irm https://imjustinliao.github.io/Holy-Video-Downloader/start.ps1 | iex</code>
+  </section>
+</main>

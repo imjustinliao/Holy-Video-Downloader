@@ -42,7 +42,7 @@ jobs:
         run: |
           uv run --no-project python -m http.server 8123 --bind 127.0.0.1 --directory dist &
           curl -fsS --retry 60 --retry-delay 1 --retry-all-errors -o /dev/null http://127.0.0.1:8123/start.sh
-          curl -fsSL http://127.0.0.1:8123/start.sh | HOLY_FROM=http://127.0.0.1:8123 sh -s -- --no-open &
+          curl -fsSL http://127.0.0.1:8123/start.sh | HOLY_AUTOSTART=0 HOLY_FROM=http://127.0.0.1:8123 sh -s -- --no-open &
           curl -fsS --retry 60 --retry-delay 1 --retry-connrefused http://localhost:4873/api/status
           curl -fsS http://localhost:4873/ | grep -q "Holy Video Downloader"
       - name: Start script, Windows
@@ -51,6 +51,7 @@ jobs:
         run: |
           $env:HOLY_FROM = 'http://127.0.0.1:8123'
           $env:HOLY_NO_OPEN = '1'
+          $env:HOLY_AUTOSTART = '0'
           Start-Process uv -ArgumentList 'run --no-project python -m http.server 8123 --bind 127.0.0.1 --directory dist'
           foreach ($i in 1..60) {
             try { Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8123/start.ps1 | Out-Null; break } catch { Start-Sleep 1 }

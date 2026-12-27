@@ -26,7 +26,9 @@ curl -fsSL https://imjustinliao.github.io/Holy-Video-Downloader/start.sh | sh
 irm https://imjustinliao.github.io/Holy-Video-Downloader/start.ps1 | iex
 ```
 
-It opens in your browser. Copy a link anywhere, press **Save**, and the video is saved. New here? Press the small print on the angel to try it with the first YouTube video. (Some browsers ask before they let the page read what you copied.) To use it from a phone, press “Use on your phone” on the computer and scan the code; both have to be on the same Wi-Fi. Files are saved in your Downloads folder. Press Ctrl+C in the window to turn it off, and run the same line to start it again.
+It opens in your browser. Copy a link anywhere, press **Save**, and the video is saved. New here? Press the small print on the angel to try it with the first YouTube video. (Some browsers ask before they let the page read what you copied.) To use it from a phone, press “Use on your phone” on the computer and scan the code; both have to be on the same Wi-Fi. Files are saved in your Downloads folder. You paste the line once: after that the helper starts by itself when you sign in, and you can bookmark http://localhost:4873. To stop that, run the line with `| sh -s -- off` at the end (Windows: set `$env:HOLY_OFF = 1` first).
+
+There is also a [browser extension](https://imjustinliao.github.io/Holy-Video-Downloader/guides/browser-extension/) for Chrome, Edge, Brave and Firefox: right-click to save.
 
 ## Use it from your AI
 
@@ -77,7 +79,7 @@ MP4 and MOV are always made to play everywhere. Above 1080p that usually means c
 
 ## How it works
 
-The website is only a page. The work is done by a small helper on your own computer: [yt-dlp](https://github.com/yt-dlp/yt-dlp) downloads, and [ffmpeg](https://ffmpeg.org), [Pillow](https://python-pillow.org) and [pdfium](https://pdfium.googlesource.com/pdfium/) convert. There is no server, so nobody sees your links or your files.
+The website is only a page. The work is done by a small helper on your own computer: [yt-dlp](https://github.com/yt-dlp/yt-dlp) downloads, and [ffmpeg](https://ffmpeg.org), [Pillow](https://python-pillow.org) and [pdfium](https://pdfium.googlesource.com/pdfium/) convert. There is no server of ours, so nobody sees your links or your files.
 
 - Only the helper's own page can talk to it. Requests from other websites are refused.
 - Phone use is off until you turn it on. Then a phone needs the key in the code, which changes every time. It's plain HTTP on your own network, so don't turn it on over public Wi-Fi.

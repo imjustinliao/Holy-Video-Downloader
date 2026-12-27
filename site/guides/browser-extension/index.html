@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>The browser extension: right-click to save | Holy Video Downloader</title>
+  <meta name="description" content="Add Holy Video Downloader to Chrome, Edge, Brave or Firefox. Right-click a video, link or picture and save it to your computer.">
+  <meta name="author" content="Justin Liao">
+  <meta name="robots" content="max-image-preview:large">
+  <meta name="theme-color" content="#1f48b2">
+  <link rel="canonical" href="https://imjustinliao.github.io/Holy-Video-Downloader/guides/browser-extension/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Holy Video Downloader">
+  <meta property="og:title" content="The browser extension: right-click to save">
+  <meta property="og:description" content="Add Holy Video Downloader to Chrome, Edge, Brave or Firefox. Right-click a video, link or picture and save it to your computer.">
+  <meta property="og:url" content="https://imjustinliao.github.io/Holy-Video-Downloader/guides/browser-extension/">
+  <meta property="og:image" content="https://imjustinliao.github.io/Holy-Video-Downloader/card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A Renaissance angel with a gold halo beside a field for a link">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@imjustinliao">
+  <link rel="icon" href="../../icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icon.png">
+  <link rel="preload" href="../../fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="../../guides/guide.css">
+  <script src="../../analytics.js" defer></script>
+</head>
+<body class="read">
+  <nav class="rail" aria-label="Main">
+    <div>
+      <a href="../../"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4.5 20 11M6 9.5V19.5h12V9.5M10 19.5V14h4v5.5"/></svg><span>Home</span></a>
+      <a href="../../guides/" aria-current="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5c-2-1.6-4.7-2-8-2v13c3.3 0 6 .4 8 2 2-1.6 4.7-2 8-2v-13c-3.3 0-6 .4-8 2zM12 6.500v13"/></svg><span>Guides</span></a>
+      <a href="../../#about"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v6M12 7.4h.01M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0"/></svg><span>About</span></a>
+    </div>
+    <div>
+      <a href="https://imjustinliao.com" target="_blank" rel="noopener author"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/></svg><span>Justin</span></a>
+      <a href="https://x.com/imjustinliao" aria-label="imjustinliao on X" target="_blank" rel="noopener me"><svg class="icon mark" viewBox="0 0 24 24" aria-hidden="true"><use href="../../sites.svg#x"/></svg><span>imjustinliao</span></a>
+      <a href="https://github.com/imjustinliao" aria-label="imjustinliao on GitHub" target="_blank" rel="noopener me"><svg class="icon mark" viewBox="0 0 24 24" aria-hidden="true"><use href="../../sites.svg#github"/></svg><span>imjustinliao</span></a>
+    </div>
+    <svg class="ring" viewBox="0 0 38 15" aria-hidden="true"><ellipse cx="19" cy="7.5" rx="16" ry="5" transform="rotate(-7 19 7.5)"/></svg>
+  </nav>
+    <main>
+    <header class="top">
+      <div><h1>The browser extension: right-click to save</h1>
+      <p class="lead">For Chrome, Edge, Brave and Firefox.</p>
+      <p class="by">By <a href="https://imjustinliao.com" rel="author">Justin Liao</a></p></div>
+    </header>
+    <article class="page">
+<p class="answer">Right-click a video, a link or a picture and save it. The extension hands the work to the helper on your own computer, so turn that on once first.</p>
+<h2>1. Turn the helper on, once</h2>
+<p><strong>Mac or Linux</strong>, in Terminal:</p>
+<pre><code>curl -fsSL https://imjustinliao.github.io/Holy-Video-Downloader/start.sh | sh</code></pre>
+<p><strong>Windows</strong>, in PowerShell:</p>
+<pre><code>irm https://imjustinliao.github.io/Holy-Video-Downloader/start.ps1 | iex</code></pre>
+<p>After that it starts by itself when you sign in.</p>
+<h2>2. Chrome, Edge or Brave</h2>
+<ol>
+<li><a href="https://imjustinliao.github.io/Holy-Video-Downloader/holy-extension.zip">Download the extension</a> and unzip it. Keep the folder, the browser reads from it.</li>
+<li>Open <strong>chrome://extensions</strong> (or <strong>edge://extensions</strong>, <strong>brave://extensions</strong>).</li>
+<li>Switch on <strong>Developer mode</strong>.</li>
+<li>Press <strong>Load unpacked</strong> and choose the <strong>holy-extension</strong> folder.</li>
+</ol>
+<h2>2. Firefox</h2>
+<ol>
+<li><a href="https://imjustinliao.github.io/Holy-Video-Downloader/holy-extension-firefox.zip">Download the Firefox version</a>.</li>
+<li>Open <strong>about:debugging#/runtime/this-firefox</strong>.</li>
+<li>Press <strong>Load Temporary Add-on</strong> and choose the zip.</li>
+</ol>
+<p>Firefox forgets a temporary add-on when you quit it, so you add it again next time.</p>
+<h2>Safari</h2>
+<p>There is no Safari version yet. Use the website in Safari instead.</p>
+<h2>Good to know</h2>
+<p>It isn't in the browser stores. Chrome's store does not allow YouTube downloaders. On a feed such as X or Instagram, right-click the post's own link, so the right video is saved. Only save what you have the right to keep.</p>
+<h2>Turn the helper's auto-start off</h2>
+<pre><code>curl -fsSL https://imjustinliao.github.io/Holy-Video-Downloader/start.sh | sh -s -- off</code></pre>
+<p>On Windows, run <code>$env:HOLY_OFF = 1</code> first, then the PowerShell line above.</p>
+    </article>
+  </main>
+</body>
+</html>

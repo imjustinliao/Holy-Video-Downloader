@@ -25,6 +25,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import uuid
 import webbrowser
 from http.cookies import CookieError, SimpleCookie
@@ -32,6 +33,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, urlsplit
 
+import autostart as autostart_module
 import convert
 import segno
 import yt_dlp
@@ -497,6 +499,11 @@ def read_want(body):
     return want
 
 
+# The extension can start, follow, stop and show a download. Nothing else.
+EXTENSION = "chrome-extension://mbfjecihhelbpmiifnflkgjdhdbkfbkj"
+EXTENSION_MAY = re.compile(r"/api/(status|jobs(/\w+(/(stop|show))?)?)")
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "Holy"
     sys_version = ""
@@ -519,11 +526,22 @@ class Handler(BaseHTTPRequestHandler):
         if not self.path.startswith("/api/"):
             return True
         origin = self.headers.get("Origin")
+        if self.extension(origin):
+            return not self.phone and bool(EXTENSION_MAY.fullmatch(urlsplit(self.path).path))
         if self.command == "POST" and origin != f"http://{host}":
             return False
         if origin and origin != f"http://{host}":
             return False
         return self.headers.get("Sec-Fetch-Site", "same-origin") in ("same-origin", "none")
+
+    @staticmethod
+    def extension(origin):
+        """Our own browser extension. A web page cannot send either of these origins.
+
+        Chrome, Edge and Brave give ours one fixed address. Firefox makes up a new
+        one for every install, so any Firefox extension is let in that far.
+        """
+        return bool(origin) and (origin == EXTENSION or origin.startswith("moz-extension://"))
 
     @property
     def phone(self):
@@ -624,6 +642,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send(400, {"error": "Bad request."})
 
     def act(self, path, body):
+        if self.extension(self.headers.get("Origin")) and (body.get("signin") or body.get("files")):
+            raise Problem("Do this on the page.")
         if self.phone and (body.get("signin") or path.startswith("/api/phone") or path.endswith("/show")):
             raise Problem("Do this on the computer.")
         if path == "/api/phone":
@@ -652,7 +672,35 @@ class Handler(BaseHTTPRequestHandler):
         return job.public()
 
 
+def autostart(word):
+    """'on' starts it in the background, now and at every sign-in. 'off' undoes that."""
+    address = f"http://localhost:{PORT}"
+    if word == "off":
+        autostart_module.switch(False)
+        print("\n  Off. It will not start by itself any more.\n")
+        return 0
+    if autostart_module.switch(True):
+        for _ in range(240):
+            try:
+                with socket.create_connection(("127.0.0.1", PORT), timeout=1):
+                    break
+            except OSError:
+                time.sleep(0.5)
+        else:
+            autostart_module.switch(False)
+            return 1
+        print(f"\n  Holy Video Downloader is on: {address}")
+        print(f"  Files are saved in {FOLDER}")
+        print("  It now starts by itself. You can close this window and bookmark the page.\n", flush=True)
+        if "--no-open" not in sys.argv:
+            webbrowser.open(address)
+        return 0
+    return 1
+
+
 def main():
+    if "--autostart" in sys.argv:
+        sys.exit(autostart("off" if "off" in sys.argv else "on"))
     address = f"http://localhost:{PORT}"
     try:
         server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)

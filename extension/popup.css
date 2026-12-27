@@ -1,0 +1,22 @@
+@font-face { font-family: Jost; src: url(art/jost.woff2) format("woff2"); font-weight: 100 900; }
+:root { --deep: #0d2566; --gold: #ffc53d; --white: #ebe7ec url(art/white.webp) 0 0 / 768px; }
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body { width: 320px; background: #1f48b2 url(art/blue.webp) 0 0 / 768px; color: #fff; font: 400 15px/1.4 Jost, "Century Gothic", sans-serif; }
+main { padding: 18px 18px 20px; }
+h1 { font-size: 30px; font-weight: 500; letter-spacing: -.035em; line-height: .95; margin-bottom: 16px; max-width: 7em; }
+.lead { font-size: 17px; margin-bottom: 14px; }
+.tickets { display: grid; grid-template-columns: repeat(3, 1fr); filter: drop-shadow(0 3px 4px rgb(4 10 36 / .35)); }
+.tickets button { position: relative; display: grid; justify-items: center; gap: 4px; padding: 11px 0 9px; border: 0; background: var(--white); color: var(--deep); font: 500 15px Jost, sans-serif; cursor: pointer; transition: transform 160ms; }
+.tickets button + button { border-left: 2px dotted rgb(13 37 102 / .4); }
+.tickets button:hover { transform: translateY(-5px); }
+.tickets button:hover::before { content: ""; position: absolute; top: -9px; width: 34px; height: 9px; border: 3px solid var(--gold); border-radius: 50%; transform: rotate(-7deg); }
+svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+#status { min-height: 21px; margin: 12px 0 6px; overflow-wrap: anywhere; }
+.slip { border: 0; padding: 7px 13px; margin-bottom: 8px; background: rgb(255 255 255 / .18); color: #fff; font: 500 15px Jost, sans-serif; cursor: pointer; }
+dl { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: center; margin-top: 6px; }
+select { width: 120px; padding: 5px 8px; border: 0; background: var(--white); color: var(--deep); font: 500 14px Jost, sans-serif; }
+.hint { margin-top: 16px; font-size: 14px; opacity: .85; }
+#off p { margin-bottom: 8px; }
+code { display: block; margin-bottom: 14px; padding: 9px 10px; background: var(--white); color: var(--deep); font-size: 12px; overflow-wrap: anywhere; user-select: all; }

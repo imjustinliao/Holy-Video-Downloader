@@ -355,6 +355,21 @@ class Test(unittest.TestCase):
         finally:
             helper.local_address = address
 
+    def test_only_our_extension_gets_in(self):
+        body = {"url": f"http://127.0.0.1:{self.media}/clip.mp4", "format": "mp3", "quality": "best"}
+        for origin in (helper.EXTENSION, "moz-extension://0f1e"):
+            self.assertEqual(self.call("POST", "/api/jobs", body, Origin=origin, Sec_Fetch_Site="none")[0], 200)
+            for path in ("/api/phone", "/api/files/forget", "/api/look"):
+                self.assertEqual(self.call("POST", path, {}, Origin=origin)[0], 403)
+            self.assertEqual(self.call("POST", "/api/jobs", body | {"signin": "chrome"}, Origin=origin)[0], 422)
+        self.assertEqual(self.call("POST", "/api/jobs", body, Origin="chrome-extension://" + "a" * 32)[0], 403)
+
+    def test_what_starts_it_by_itself(self):
+        import autostart
+        self.assertIn(str(autostart.HELPER), autostart.shell_line())
+        self.assertIn("--upgrade", autostart.shell_line())
+        self.assertIn("--no-open", autostart.windows_script())
+
     def test_page_is_served_and_nothing_else(self):
         self.assertIn(b"Holy Video Downloader", self.call("GET", "/")[1])
         for path in ("/../helper/helper.py", "/%2e%2e/helper/helper.py", "/nope"):

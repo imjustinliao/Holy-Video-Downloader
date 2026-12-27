@@ -23,4 +23,14 @@ tar -xzf "$HOME_DIR/app.tar.gz" -C "$HOME_DIR"
 rm -f "$HOME_DIR/app.tar.gz"
 
 # Sites change often, so yt-dlp is brought up to date at every start.
-exec uv run --upgrade --script "$HOME_DIR/helper/helper.py" "$@"
+HELPER="$HOME_DIR/helper/helper.py"
+
+# "sh -s -- off" turns the auto-start off again.
+if [ "${1:-}" = "off" ]; then
+  exec uv run -q --script "$HELPER" --autostart off
+fi
+if [ "${HOLY_AUTOSTART:-1}" = "1" ]; then
+  uv run --upgrade --script "$HELPER" --autostart on "$@" && exit 0
+  echo "It can't start by itself here, so keep this window open."
+fi
+exec uv run --upgrade --script "$HELPER" "$@"

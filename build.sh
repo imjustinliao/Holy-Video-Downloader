@@ -20,5 +20,26 @@ if [ "$SITE_URL" != "$HERE" ]; then
   grep -v google-site-verification site/index.html | sed "s|$HERE|$SITE_URL|g" > dist/pack/site/index.html
 fi
 cp -R dist/pack/site/. dist/
+
+# The browser extension: one zip for Chrome, Edge and Brave, one for Firefox.
+PY=$(command -v python3 || command -v python)
+for browser in chrome firefox; do
+  mkdir -p "dist/pack/ext-$browser/holy-extension"
+  cp -R extension/. "dist/pack/ext-$browser/holy-extension/"
+  sed "s|$HERE|$SITE_URL|g" extension/popup.html > "dist/pack/ext-$browser/holy-extension/popup.html"
+done
+"$PY" - <<'PYTHON'
+import json
+path = "dist/pack/ext-firefox/holy-extension/manifest.json"
+with open(path) as file:
+    manifest = json.load(file)
+del manifest["key"]
+manifest["background"] = {"scripts": ["background.js"]}
+manifest["browser_specific_settings"] = {"gecko": {"id": "holy@imjustinliao", "strict_min_version": "121.0"}}
+with open(path, "w") as file:
+    json.dump(manifest, file, indent=2)
+PYTHON
+(cd dist/pack/ext-chrome && "$PY" -m zipfile -c ../../holy-extension.zip holy-extension)
+(cd dist/pack/ext-firefox/holy-extension && "$PY" -m zipfile -c ../../../holy-extension-firefox.zip ./*)
 tar -czf dist/app.tar.gz -C dist/pack helper site pyproject.toml
 rm -rf dist/pack
