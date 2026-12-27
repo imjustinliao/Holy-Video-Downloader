@@ -68,7 +68,7 @@
     <div class="panels">
       <section class="panel on" id="intro">
         <h1>Holy <br><span class="v">Video</span> <br>Downloader</h1>
-        <p class="sites" role="img" aria-label="Works with YouTube, Instagram, TikTok, X, Reddit and more"><svg aria-hidden="true"><use href="sites.svg#youtube"/></svg><svg aria-hidden="true"><use href="sites.svg#instagram"/></svg><svg aria-hidden="true"><use href="sites.svg#tiktok"/></svg><svg aria-hidden="true"><use href="sites.svg#x"/></svg><svg aria-hidden="true"><use href="sites.svg#reddit"/></svg><span>and more</span></p>
+        <div class="under"><p class="sites" role="img" aria-label="Works with YouTube, Instagram, TikTok, X, Reddit and more"><svg aria-hidden="true"><use href="sites.svg#youtube"/></svg><svg aria-hidden="true"><use href="sites.svg#instagram"/></svg><svg aria-hidden="true"><use href="sites.svg#tiktok"/></svg><svg aria-hidden="true"><use href="sites.svg#x"/></svg><svg aria-hidden="true"><use href="sites.svg#reddit"/></svg><span>and more</span></p><button class="slip reel" id="watch" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>Film</button></div>
       </section>
 
       <section class="panel" id="found" inert>
@@ -129,6 +129,12 @@
     <input id="files" type="file" multiple hidden>
   </div>
 </main>
+
+<dialog class="cinema" id="cinema" aria-label="Launch film">
+  <button class="slip" id="cinema-close" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>Close</button>
+  <video id="reel" controls playsinline preload="none" poster="film/poster.jpg" width="1280" height="720" src="film/hallelujah.mp4"></video>
+  <p>Music: Handel, “Hallelujah”, <a href="https://commons.wikimedia.org/wiki/File:The_National_Chorus_of_Korea_-_Handel%27s_Messiah,_HWV_56_-_XLIV._Hallelujah.ogg" target="_blank" rel="noopener">The National Chorus of Korea</a>, CC BY 3.0, shortened. Angels: Melozzo da Forlì, <a href="https://commons.wikimedia.org/wiki/File:Angels_Melozzo_(Pinacoteca_Vaticano)_1.jpg" target="_blank" rel="noopener">photo by Alvesgaspar</a>, CC BY-SA 4.0, cut out. Video on screen: <a href="https://peach.blender.org" target="_blank" rel="noopener">Big Buck Bunny</a>, Blender Foundation, CC BY 3.0. Film: <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>
+</dialog>
 
 <dialog class="letter" id="letter" tabindex="-1" aria-label="A note from Justin">
   <button class="slip" id="letter-close" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>Close</button>

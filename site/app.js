@@ -603,6 +603,15 @@ function greet() {
 $("letter-close").addEventListener("click", () => $("letter").close());
 $("letter").addEventListener("click", (e) => { if (e.target === $("letter")) $("letter").close(); });
 
+/* ---------- the launch film ---------- */
+
+// The player on your own computer doesn't carry the film, to keep its download small.
+$("watch").hidden = local;
+$("watch").addEventListener("click", () => { $("cinema").showModal(); $("reel").play().catch(() => {}); });
+$("cinema-close").addEventListener("click", () => $("cinema").close());
+$("cinema").addEventListener("click", (e) => { if (e.target === $("cinema")) $("cinema").close(); });
+$("cinema").addEventListener("close", () => $("reel").pause());
+
 /* ---------- hands ---------- */
 
 let wait;

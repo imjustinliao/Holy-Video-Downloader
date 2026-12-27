@@ -41,5 +41,6 @@ with open(path, "w") as file:
 PYTHON
 (cd dist/pack/ext-chrome && "$PY" -m zipfile -c ../../holy-extension.zip holy-extension)
 (cd dist/pack/ext-firefox/holy-extension && "$PY" -m zipfile -c ../../../holy-extension-firefox.zip ./*)
+rm -rf dist/pack/site/film  # the film is for visitors; installs stay small
 tar -czf dist/app.tar.gz -C dist/pack helper site pyproject.toml
 rm -rf dist/pack

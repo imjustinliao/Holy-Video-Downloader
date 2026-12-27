@@ -139,6 +139,15 @@ h2 { font-size: clamp(38px, min(5vw, 9svh), 76px); }
 
 .sites { display: flex; align-items: center; gap: 18px; line-height: 1; }
 .sites svg { width: 26px; height: 26px; fill: currentColor; }
+.under { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; }
+.under .slip.reel { height: 36px; }
+
+/* The film: the lights go down and the picture is all there is */
+.cinema { margin: auto; width: min(1100px, 100vw - 32px, (100svh - 190px) * 16 / 9); min-width: min(320px, 100vw - 32px); max-width: none; max-height: calc(100svh - 16px); padding: 0; border: 0; background: none; color: #fff; overflow: auto; }
+.cinema::backdrop { background: rgb(5 12 44 / .9); }
+.cinema video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; }
+.cinema .slip { display: flex; margin: 0 0 10px auto; }
+.cinema p { margin-top: 10px; font-size: 13px; line-height: 1.45; color: #d5dcf5; }
 @media (hover: hover) { a:hover { text-decoration-color: var(--gold); text-decoration-thickness: 2px; } }
 
 /* Options: an icon, what it is, and its tickets */

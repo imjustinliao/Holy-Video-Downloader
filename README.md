@@ -122,3 +122,5 @@ The code is under the MIT licence. These parts have their own:
 - **The classics** (`site/classic`) are in the public domain, from Wikimedia Commons: [Hanno the elephant](https://commons.wikimedia.org/wiki/File:Raffaello_Sanzio_(school_of)_-_The_Elephant_Hanno_-_Google_Art_Project.jpg) by Raphael's workshop, [Scott's phonautograph](https://commons.wikimedia.org/wiki/File:Phonautograph_-_Scott_1859.jpg), [Roundhay Garden Scene](https://commons.wikimedia.org/wiki/File:Roundhay_Garden_Scene_(1888).webm) and [the view from Niépce's window](https://commons.wikimedia.org/wiki/File:View_from_the_Window_at_Le_Gras,_Joseph_Nic%C3%A9phore_Ni%C3%A9pce.jpg).
 - **The site logos** (`site/sites.svg`) come from [Simple Icons](https://simpleicons.org), CC0. The marks belong to their owners, who have nothing to do with this project.
 - **The typefaces** are [Jost](https://github.com/indestructible-type/Jost) and [Reenie Beanie](https://fonts.google.com/specimen/Reenie+Beanie), under the SIL Open Font License.
+
+The launch film in `site/film` is shared under CC BY-SA 4.0, with the credits shown beside it on the site.
