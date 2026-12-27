@@ -22,9 +22,19 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2
       - name: Helper
         run: uv run --script tests/test_helper.py
+      - name: Agent
+        run: uv run --script tests/test_agent.py
       - name: Pack the site
         shell: bash
         run: sh build.sh
+
+      # An app starts the packed version, says hello and hears the list of tools.
+      - name: Agent, from the pack
+        shell: bash
+        run: |
+          uv run --no-project python -m http.server 8124 --bind 127.0.0.1 --directory dist &
+          curl -fsS --retry 60 --retry-delay 1 --retry-all-errors -o /dev/null http://127.0.0.1:8124/app.tar.gz
+          uv run --no-project --with 'mcp>=2.4,<3' python tests/agent_answers.py uvx --from http://127.0.0.1:8124/app.tar.gz holy-agent
 
       # Start it the way a person would, from the start script to a page that answers.
       - name: Start script, Mac and Linux

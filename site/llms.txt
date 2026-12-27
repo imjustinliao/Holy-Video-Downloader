@@ -1,0 +1,38 @@
+# Holy Video Downloader
+
+> Free, open-source tool that saves video, sound or a cover picture from a link, and converts files. It runs on the person's own computer. There is no server, no account and no ads.
+
+If you are an AI agent, use the MCP server below rather than the web page. It runs over stdio on the person's computer and needs uv (https://docs.astral.sh/uv/).
+
+Command: `uvx`
+Arguments: `--refresh --from https://imjustinliao.github.io/Holy-Video-Downloader/app.tar.gz holy-agent`
+
+Settings most apps accept:
+
+```json
+{
+  "mcpServers": {
+    "holy-video-downloader": {
+      "command": "uvx",
+      "args": ["--refresh", "--from", "https://imjustinliao.github.io/Holy-Video-Downloader/app.tar.gz", "holy-agent"]
+    }
+  }
+}
+```
+
+Ask the person before you change their settings. The app usually has to be restarted afterwards.
+
+## Tools
+
+- look_at_link: title, site and length of a video, without saving anything
+- save_link: save a link as mp4, mov, mkv, webm, avi, gif, mp3, m4a, wav, flac, ogg, opus or a cover picture. Can cut a piece and fit a size in MB
+- convert_files: convert, resize, cut, shrink, zip or unzip files on this computer. Originals are never changed
+- check_job: wait for a job that was still working. Tools answer within 45 seconds, finished or not
+- stop_job: stop a job
+
+Files are saved in the Downloads folder, or in the folder set as HOLY_FOLDER. It can't save copy-protected (DRM) or live video. Only save what the person has the right to keep.
+
+## More
+
+- [Source code](https://github.com/imjustinliao/Holy-Video-Downloader): MIT licence
+- [The page for people](https://imjustinliao.github.io/Holy-Video-Downloader/)

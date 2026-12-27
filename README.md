@@ -28,6 +28,38 @@ irm https://imjustinliao.github.io/Holy-Video-Downloader/start.ps1 | iex
 
 It opens in your browser. Copy a link anywhere, press **Save**, and the video is saved. New here? Press the small print on the angel to try it with the first YouTube video. (Some browsers ask before they let the page read what you copied.) To use it from a phone, press “Use on your phone” on the computer and scan the code; both have to be on the same Wi-Fi. Files are saved in your Downloads folder. Press Ctrl+C in the window to turn it off, and run the same line to start it again.
 
+## Use it from your AI
+
+Ask Claude, Cursor, VS Code or any other app that speaks [MCP](https://modelcontextprotocol.io): *“Save this video as MP3”*, *“Cut 0:30 to 0:45 out of it”*, *“Make these three files fit in 25 MB”*. It works on its own, so the page doesn't have to be open.
+
+It needs [uv](https://docs.astral.sh/uv/getting-started/installation/), which you already have if you have started the page before.
+
+**Claude Code**, in Terminal:
+
+```bash
+claude mcp add --scope user holy-video-downloader -- uvx --refresh --from https://imjustinliao.github.io/Holy-Video-Downloader/app.tar.gz holy-agent
+```
+
+**Most other apps**, such as Claude Desktop and Cursor, in their MCP settings:
+
+```json
+{
+  "mcpServers": {
+    "holy-video-downloader": {
+      "command": "uvx",
+      "args": ["--refresh", "--from", "https://imjustinliao.github.io/Holy-Video-Downloader/app.tar.gz", "holy-agent"]
+    }
+  }
+}
+```
+
+VS Code calls the first line `"servers"` instead of `"mcpServers"`. If an app says it can't find `uvx`, run `which uvx` (`where.exe uvx` on Windows) and use that full path as the command. It has to be an app on your computer: a chat in the browser can't reach it.
+
+- It fetches the newest version each time it starts, because sites change often.
+- Files go to your Downloads folder. To choose another, add `"env": {"HOLY_FOLDER": "/full/path"}` next to `"args"`.
+- An agent can't use your sign-in unless you allow it, with `"env": {"HOLY_SIGNIN": "chrome"}` (or safari, firefox, edge, brave).
+- An agent can read any file you could when you ask it to convert one, and it never changes the original.
+
 ## Formats
 
 | | |
@@ -69,6 +101,7 @@ Fixes and ideas are welcome here too: open an issue or a pull request. Small one
 ```bash
 uv run --script helper/helper.py       # the player, at http://localhost:4873
 uv run --script tests/test_helper.py   # the tests, which don't touch any real site
+uv run --script tests/test_agent.py    # the same for the MCP server, helper/agent.py
 ```
 
 Add `?public` to the address to see the page as GitHub Pages shows it.

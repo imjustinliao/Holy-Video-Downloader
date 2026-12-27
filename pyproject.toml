@@ -1,0 +1,23 @@
+# Lets an AI app start the helper with one line: uvx --from <address> holy-agent
+# The page doesn't use this file. It starts helper/helper.py, which lists what it needs itself.
+[project]
+name = "holy-video-downloader"
+version = "1.0.0"
+description = "Lets AI agents save video from a link and convert files, on your own computer."
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = [
+  "mcp>=2.4,<3",
+  "yt-dlp[default,curl-cffi,deno]", "imageio-ffmpeg", "segno", "pillow>=12", "pillow-heif", "pypdfium2",
+]
+
+[project.scripts]
+holy-agent = "agent:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+only-include = ["helper"]
+sources = ["helper"]
