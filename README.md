@@ -26,7 +26,7 @@ curl -fsSL https://imjustinliao.github.io/Holy-Video-Downloader/start.sh | sh
 irm https://imjustinliao.github.io/Holy-Video-Downloader/start.ps1 | iex
 ```
 
-It opens in your browser. Copy a link anywhere, press **Save**, and the video is saved. New here? Press the small print on the angel to try it with the first YouTube video. (Some browsers ask before they let the page read what you copied.) To use it from a phone, press “Use on your phone” on the computer and scan the code; both have to be on the same Wi-Fi. Files are saved in your Downloads folder. You paste the line once: after that the helper starts by itself when you sign in, and you can bookmark http://localhost:4873. To stop that, run the line with `| sh -s -- off` at the end (Windows: set `$env:HOLY_OFF = 1` first).
+It opens in your browser. Copy a link anywhere, press **Save**, and the video is saved. New here? Press the small print on the angel to try it with the first YouTube video. (Some browsers ask before they let the page read what you copied.) To use it from a phone, press “Use on your phone” on the computer and scan the code; both have to be on the same Wi-Fi. Files are saved in your Downloads folder. You paste the line once: after that the helper starts by itself when you sign in, and you can bookmark http://127.0.0.1:4873. To stop that, run the line with `| sh -s -- off` at the end (Windows: set `$env:HOLY_OFF = 1` first).
 
 There is also a [browser extension](https://imjustinliao.github.io/Holy-Video-Downloader/guides/browser-extension/) for Chrome, Edge, Brave and Firefox: right-click to save.
 
@@ -102,7 +102,7 @@ Fixes and ideas are welcome here too: open an issue or a pull request. Small one
 ## Work on it
 
 ```bash
-uv run --script helper/helper.py       # the player, at http://localhost:4873
+uv run --script helper/helper.py       # the player, at http://127.0.0.1:4873
 uv run --script tests/test_helper.py   # the tests, which don't touch any real site
 uv run --script tests/test_agent.py    # the same for the MCP server, helper/agent.py
 ```

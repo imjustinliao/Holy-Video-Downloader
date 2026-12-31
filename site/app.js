@@ -427,7 +427,7 @@ function clock(seconds) {
 
 let copied = false;
 function begin() {
-  $("start").dataset.open = `http://localhost:4873/#${new URLSearchParams({ url: link(), format })}`;
+  $("start").dataset.open = `http://127.0.0.1:4873/#${new URLSearchParams({ url: link(), format })}`;
   copied = false;
   open("start");
 }

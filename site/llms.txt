@@ -34,7 +34,7 @@ Files are saved in the Downloads folder, or in the folder set as HOLY_FOLDER. It
 
 ## For people
 
-- Start once: `curl -fsSL https://imjustinliao.github.io/Holy-Video-Downloader/start.sh | sh` (Mac, Linux) or `irm https://imjustinliao.github.io/Holy-Video-Downloader/start.ps1 | iex` (Windows). The helper then starts by itself at sign-in, and the page is at http://localhost:4873.
+- Start once: `curl -fsSL https://imjustinliao.github.io/Holy-Video-Downloader/start.sh | sh` (Mac, Linux) or `irm https://imjustinliao.github.io/Holy-Video-Downloader/start.ps1 | iex` (Windows). The helper then starts by itself at sign-in, and the page is at http://127.0.0.1:4873.
 - [Browser extension](https://imjustinliao.github.io/Holy-Video-Downloader/guides/browser-extension/) for Chrome, Edge, Brave and Firefox: right-click to save.
 
 ## More

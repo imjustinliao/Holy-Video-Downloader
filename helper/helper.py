@@ -6,7 +6,7 @@
 # ///
 """Holy Video Downloader: the helper.
 
-Runs on your own computer. It serves the page at http://localhost:4873, does the
+Runs on your own computer. It serves the page at http://127.0.0.1:4873, does the
 downloading (yt-dlp) and hands files to convert.py. Nothing is sent to a server
 of ours, because there isn't one.
 """
@@ -674,7 +674,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def autostart(word):
     """'on' starts it in the background, now and at every sign-in. 'off' undoes that."""
-    address = f"http://localhost:{PORT}"
+    address = f"http://127.0.0.1:{PORT}"
     if word == "off":
         autostart_module.switch(False)
         print("\n  Off. It will not start by itself any more.\n")
@@ -701,7 +701,7 @@ def autostart(word):
 def main():
     if "--autostart" in sys.argv:
         sys.exit(autostart("off" if "off" in sys.argv else "on"))
-    address = f"http://localhost:{PORT}"
+    address = f"http://127.0.0.1:{PORT}"
     try:
         server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     except OSError:
